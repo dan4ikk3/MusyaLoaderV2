@@ -10,6 +10,9 @@ namespace SS14.Launcher.Views.MainWindowTabs;
 
 public partial class ServerEntryView : UserControl
 {
+    private ObservableRecipient? _active;
+    private bool _attached;
+
     public ServerEntryView()
     {
         InitializeComponent();
@@ -45,15 +48,37 @@ public partial class ServerEntryView : UserControl
     {
         base.OnAttachedToVisualTree(e);
 
-        if (DataContext is ObservableRecipient r)
-            r.IsActive = true;
+        _attached = true;
+        UpdateActive();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
 
-        if (DataContext is ObservableRecipient r)
-            r.IsActive = false;
+        _attached = false;
+        UpdateActive();
+    }
+
+    // Virtualized containers are recycled, so DataContext can change while attached.
+    protected override void OnDataContextChanged(EventArgs e)
+    {
+        base.OnDataContextChanged(e);
+        UpdateActive();
+    }
+
+    private void UpdateActive()
+    {
+        var next = _attached ? DataContext as ObservableRecipient : null;
+        if (ReferenceEquals(next, _active))
+            return;
+
+        if (_active != null)
+            _active.IsActive = false;
+
+        _active = next;
+
+        if (_active != null)
+            _active.IsActive = true;
     }
 }

@@ -27,7 +27,6 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
         _windowVm = windowVm;
         _cacheData = cacheData;
         _serverSource = serverSource;
-        IsActive = true;
     }
 
     public ServerEntryViewModel(

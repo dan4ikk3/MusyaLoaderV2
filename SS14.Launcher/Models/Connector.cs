@@ -1013,10 +1013,9 @@ public partial class Connector : ReactiveObject
         Log.Debug("Dynamic PGO is enabled.");
         startInfo.EnvironmentVariables["DOTNET_TieredPGO"] = "1";
         startInfo.EnvironmentVariables["DOTNET_TC_QuickJitForLoops"] = "1";
-        startInfo.EnvironmentVariables["DOTNET_ReadyToRun"] = "0";
 
-        startInfo.EnvironmentVariables["DOTNET_gcServer"] = "1";
-        startInfo.EnvironmentVariables["DOTNET_TieredCompilationMinCallCount"] = "0";
+        // Workstation GC: the client should give memory back to the OS.
+        startInfo.EnvironmentVariables["DOTNET_gcServer"] = "0";
     }
 
     private void UnfuckGlibcLinux(ProcessStartInfo startInfo)

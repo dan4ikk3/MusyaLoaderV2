@@ -13,3 +13,4 @@ Marsey/Engines
 
 !PublishFiles/MusyaLoader.app/Contents/Resources/bin/
 __pycache__
+*.binlog

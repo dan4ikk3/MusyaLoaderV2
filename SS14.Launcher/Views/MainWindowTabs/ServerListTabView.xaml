@@ -61,8 +61,7 @@
 
       <!-- Filters dialog -->
       <Border Grid.Row="2" DockPanel.Dock="Bottom"
-              IsVisible="{Binding FiltersVisible}"
-              BoxShadow="0 -2 4 Black">
+              IsVisible="{Binding FiltersVisible}">
         <Panel Background="{DynamicResource ThemeBackgroundBrush}">
           <mainWindowTabsViews:ServerListFiltersView DataContext="{Binding Filters}" />
         </Panel>

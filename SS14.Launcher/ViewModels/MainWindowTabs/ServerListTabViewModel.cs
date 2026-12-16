@@ -26,6 +26,9 @@ public class ServerListTabViewModel : MainWindowTabViewModel
     private readonly ServerListCache _serverListCache;
     private CancellationTokenSource? _searchCancel;
 
+    // UI thread only.
+    private readonly Dictionary<ServerStatusData, ServerEntryViewModel> _entryCache = new();
+
     public ObservableCollection<ServerEntryViewModel> SearchedServers { get; } = new BatchObservableCollection<ServerEntryViewModel>();
 
     private string? _searchString;
@@ -128,6 +131,10 @@ public class ServerListTabViewModel : MainWindowTabViewModel
     {
         Filters.UpdatePresentFilters(_serverListCache.AllServers);
 
+        // A refresh clears the list, drop models of the old entries.
+        if (_serverListCache.AllServers.Count == 0)
+            _entryCache.Clear();
+
         if (_serverListCache.AllServers.Count > 0)
         {
             var statusCache = Locator.Current.GetService<ServerStatusCache>();
@@ -181,16 +188,20 @@ public class ServerListTabViewModel : MainWindowTabViewModel
 
                 if (token.IsCancellationRequested) return;
 
-                var vms = new List<ServerEntryViewModel>(sortList.Count);
-                foreach (var server in sortList)
-                {
-                    if (token.IsCancellationRequested) return;
-                    vms.Add(new ServerEntryViewModel(_windowVm, server, _serverListCache, _windowVm.Cfg));
-                }
-
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
                     if (token.IsCancellationRequested) return;
+
+                    var vms = new List<ServerEntryViewModel>(sortList.Count);
+                    foreach (var server in sortList)
+                    {
+                        if (!_entryCache.TryGetValue(server, out var vm))
+                        {
+                            vm = new ServerEntryViewModel(_windowVm, server, _serverListCache, _windowVm.Cfg);
+                            _entryCache.Add(server, vm);
+                        }
+                        vms.Add(vm);
+                    }
 
                     if (SearchedServers is BatchObservableCollection<ServerEntryViewModel> batch)
                     {
