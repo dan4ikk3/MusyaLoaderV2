@@ -20,7 +20,8 @@ public enum LauncherTheme
     MidnightBlue = 4,
     EmeraldDusk = 5,
     CopperNight = 6,
-    Custom = 7
+    Custom = 7,
+    Cyberpunk = 8
 }
 
 public static class AppThemeManager
@@ -183,6 +184,31 @@ public static class AppThemeManager
         ["ThemeListAltRowColor"] = Color.Parse("#2B211C")
     };
 
+    private const string CyberpunkFontDescriptor = "avares://SS14.Launcher/Assets/Fonts/play/*.ttf#Play";
+    private static LauncherTheme _currentTheme;
+
+    // Night violet base, cyan lines, magenta selection, acid yellow accent.
+    private static readonly IReadOnlyDictionary<string, Color> CyberpunkColors = new Dictionary<string, Color>
+    {
+        ["ThemeBackgroundColor"] = Color.Parse("#0D0B1F"),
+        ["ThemePopupBackgroundColor"] = Color.Parse("#16102E"),
+        ["ThemeForegroundColor"] = Color.Parse("#E6F7FF"),
+        ["ThemeForegroundMutedColor"] = Color.Parse("#7F78A8"),
+        ["ThemeControlMidColor"] = Color.Parse("#251A4A"),
+        ["ThemeControlHighColor"] = Color.Parse("#8A1464"),
+        ["ThemeNanoGoldColor"] = Color.Parse("#FCEE0A"),
+        ["ThemeSubTextColor"] = Color.Parse("#8FD9E8"),
+        ["ThemeStripebackEdgeColor"] = Color.Parse("#00E5FF"),
+        ["ThemeButtonHoveredColor"] = Color.Parse("#B81A82"),
+        ["ThemeTabItemSelectedColor"] = Color.Parse("#CCC2187A"),
+        ["ThemeTabItemHoveredColor"] = Color.Parse("#66007C91"),
+        ["ThemeListSeparatorColor"] = Color.Parse("#8000E5FF"),
+        ["ThemeListSeparatorColorTransparent"] = Color.Parse("#0000E5FF"),
+        ["ThemeBorderMidColor"] = Color.Parse("#00A9C4"),
+        ["ThemeBorderHighColor"] = Color.Parse("#00E5FF"),
+        ["ThemeListAltRowColor"] = Color.Parse("#171235")
+    };
+
     public static LauncherTheme Normalize(int cvarValue)
     {
         return Enum.IsDefined(typeof(LauncherTheme), cvarValue)
@@ -198,6 +224,10 @@ public static class AppThemeManager
         CustomThemeColors? customColors = null)
     {
         var colors = GetThemeColors(theme, customColors);
+
+        _currentTheme = theme;
+        if (LastAppliedFontDescriptor == DefaultFontDescriptor)
+            _ = TryApplyFont(app, DefaultFontDescriptor, out _);
 
         foreach (var (key, color) in colors)
         {
@@ -230,6 +260,12 @@ public static class AppThemeManager
             ? Mix(background, controlHigh, 0.14)
             : Mix(background, controlHigh, 0.28);
 
+        if (theme == LauncherTheme.Cyberpunk)
+        {
+            gradientStart = Color.Parse("#07121F");
+            gradientEnd = Color.Parse("#2A0A35");
+        }
+
         if (theme == LauncherTheme.Custom && customColors != null)
         {
             gradientStart = Opaque(customColors.GradientStart);
@@ -256,9 +292,11 @@ public static class AppThemeManager
             SetBrush(app, "ThemeBackgroundBrush", background);
         }
 
-        app.Resources["ThemeStripeBackBrush"] = decorEnabled
-            ? CreateStripeBrush(background, colors["ThemeListAltRowColor"])
-            : new SolidColorBrush(background);
+        app.Resources["ThemeStripeBackBrush"] = !decorEnabled
+            ? new SolidColorBrush(background)
+            : theme == LauncherTheme.Cyberpunk
+                ? CreateNeonGridBrush(background)
+                : CreateStripeBrush(background, colors["ThemeListAltRowColor"]);
 
         app.Resources["WindowOverlayBrush"] = new SolidColorBrush(theme == LauncherTheme.Light
             ? Color.Parse("#66000000")
@@ -430,7 +468,11 @@ public static class AppThemeManager
             var family = new FontFamily(descriptor);
             var typeface = new Typeface(family);
             _ = typeface.GlyphTypeface;
-            app.Resources["ThemeFontFamily"] = family;
+            // The theme brings its own font only while the user keeps the default one.
+            app.Resources["ThemeFontFamily"] =
+                _currentTheme == LauncherTheme.Cyberpunk && descriptor == DefaultFontDescriptor
+                    ? new FontFamily(CyberpunkFontDescriptor)
+                    : family;
             return true;
         }
         catch (Exception e)
@@ -1093,6 +1135,7 @@ public static class AppThemeManager
             LauncherTheme.MidnightBlue => MidnightBlueColors,
             LauncherTheme.EmeraldDusk => EmeraldDuskColors,
             LauncherTheme.CopperNight => CopperNightColors,
+            LauncherTheme.Cyberpunk => CyberpunkColors,
             LauncherTheme.Custom when customColors != null => BuildCustomThemeColors(customColors),
             _ => DarkColors
         };
@@ -1164,6 +1207,36 @@ public static class AppThemeManager
                         Data = Avalonia.Media.Geometry.Parse("M 8 0 L 24 0 L 32 8 L 32 24 Z"),
                         Fill = new SolidColorBrush(stripe)
                     }
+                }
+            },
+            TileMode = TileMode.Tile,
+            Stretch = Stretch.Fill,
+            SourceRect = new RelativeRect(0, 0, 32, 32, RelativeUnit.Absolute),
+            DestinationRect = new RelativeRect(0, 0, 32, 32, RelativeUnit.Absolute)
+        };
+    }
+
+    // Static circuit-like grid, drawn once per tile: no animation, no idle CPU.
+    private static IBrush CreateNeonGridBrush(Color background)
+    {
+        static Avalonia.Controls.Shapes.Path Line(string data, string color) => new()
+        {
+            Data = Avalonia.Media.Geometry.Parse(data),
+            Fill = new SolidColorBrush(Color.Parse(color))
+        };
+
+        return new VisualBrush
+        {
+            Visual = new Avalonia.Controls.Panel
+            {
+                Width = 32,
+                Height = 32,
+                Background = new SolidColorBrush(background),
+                Children =
+                {
+                    Line("M 0 0 L 32 0 L 32 1 L 0 1 Z", "#2600E5FF"),
+                    Line("M 0 0 L 1 0 L 1 32 L 0 32 Z", "#2600E5FF"),
+                    Line("M 0 0 L 4 0 L 4 2 L 2 2 L 2 4 L 0 4 Z", "#99FF2A9D")
                 }
             },
             TileMode = TileMode.Tile,

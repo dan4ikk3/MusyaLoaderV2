@@ -565,6 +565,7 @@ marsey-Theme-DarkPurple = Dark Purple
 marsey-Theme-MidnightBlue = Midnight Blue
 marsey-Theme-EmeraldDusk = Emerald Dusk
 marsey-Theme-CopperNight = Copper Night
+marsey-Theme-Cyberpunk = Cyberpunk
 marsey-Theme-Custom = Custom
 marsey-Theme-Custom-Colors = Custom theme colors
 marsey-Theme-Custom-Colors-Desc = Pick your own colors for background, accent and text.

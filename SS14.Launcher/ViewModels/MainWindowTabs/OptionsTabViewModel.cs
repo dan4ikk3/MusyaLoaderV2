@@ -91,6 +91,7 @@ public class OptionsTabViewModel : MainWindowTabViewModel, INotifyPropertyChange
         LauncherTheme.MidnightBlue,
         LauncherTheme.EmeraldDusk,
         LauncherTheme.CopperNight,
+        LauncherTheme.Cyberpunk,
         LauncherTheme.Light,
         LauncherTheme.Custom
     };
@@ -1625,6 +1626,7 @@ public class ThemeDescriptionConverter : IValueConverter
             LauncherTheme.EmeraldDusk => LocalizationManager.Instance.GetString("marsey-Theme-EmeraldDusk"),
             LauncherTheme.CopperNight => LocalizationManager.Instance.GetString("marsey-Theme-CopperNight"),
             LauncherTheme.Custom => LocalizationManager.Instance.GetString("marsey-Theme-Custom"),
+            LauncherTheme.Cyberpunk => LocalizationManager.Instance.GetString("marsey-Theme-Cyberpunk"),
             _ => LocalizationManager.Instance.GetString("marsey-Theme-Dark")
         };
     }

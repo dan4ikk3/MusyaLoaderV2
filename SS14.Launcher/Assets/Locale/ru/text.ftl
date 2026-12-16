@@ -738,6 +738,7 @@ marsey-Theme-DarkPurple = Тёмно-фиолетовая
 marsey-Theme-MidnightBlue = Полуночно-синяя
 marsey-Theme-EmeraldDusk = Изумрудный сумрак
 marsey-Theme-CopperNight = Медная ночь
+marsey-Theme-Cyberpunk = Киберпанк
 marsey-Theme-Custom = Своя
 marsey-Theme-Custom-Colors = Цвета своей темы
 marsey-Theme-Custom-Colors-Desc = Выберите свои цвета фона, акцента и текста.
