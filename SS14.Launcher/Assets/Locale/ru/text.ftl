@@ -869,3 +869,5 @@ launcher-update-overlay-skip = Пропустить
 launcher-update-error-macos-manual = Встроенная установка обновления отключена на macOS. Доступно только ручное обновление.
 launcher-update-error-unsupported-platform = Автоустановка не поддерживается на этой платформе.
 launcher-update-progress-preparing = Подготовка загрузки...
+marsey-Performance-Mode = Режим производительности
+marsey-Performance-Mode-Desc = Отключает вертикальную синхронизацию, мягкие тени и размытие света, снижает качество света и фона. Пока включён, заменяет эти настройки игры.

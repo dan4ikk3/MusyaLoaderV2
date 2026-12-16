@@ -611,6 +611,16 @@ public class OptionsTabViewModel : MainWindowTabViewModel, INotifyPropertyChange
         }
     }
 
+    public bool PerformanceMode
+    {
+        get => Cfg.GetCVar(CVars.PerformanceMode);
+        set
+        {
+            Cfg.SetCVar(CVars.PerformanceMode, value);
+            Cfg.CommitConfig();
+        }
+    }
+
     public bool DynamicPgo
     {
         get => Cfg.GetCVar(CVars.DynamicPgo);

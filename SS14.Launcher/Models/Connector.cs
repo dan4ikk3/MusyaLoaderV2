@@ -662,6 +662,7 @@ public partial class Connector : ReactiveObject
         ConfigureEnvironmentVariables(startInfo, launchInfo, engineVersion);
         ConfigureLogging(startInfo);
         SetDynamicPgo(startInfo);
+        SetPerformanceMode(startInfo);
         UnfuckGlibcLinux(startInfo);
         ConfigureMultiWindow(launchInfo, startInfo);
 
@@ -1016,6 +1017,19 @@ public partial class Connector : ReactiveObject
 
         // Workstation GC: the client should give memory back to the OS.
         startInfo.EnvironmentVariables["DOTNET_gcServer"] = "0";
+    }
+
+    // Official engine CVars, overridden through the environment. No client patching.
+    private void SetPerformanceMode(ProcessStartInfo startInfo)
+    {
+        if (!_cfg.GetCVar(CVars.PerformanceMode)) return;
+
+        var env = startInfo.EnvironmentVariables;
+        env["ROBUST_CVAR_display__vsync"] = "false";
+        env["ROBUST_CVAR_light__resolution_scale"] = "0.25";
+        env["ROBUST_CVAR_light__soft_shadows"] = "false";
+        env["ROBUST_CVAR_light__blur"] = "false";
+        env["ROBUST_CVAR_parallax__low_quality"] = "true";
     }
 
     private void UnfuckGlibcLinux(ProcessStartInfo startInfo)

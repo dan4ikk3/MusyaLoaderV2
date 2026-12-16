@@ -696,3 +696,5 @@ launcher-update-overlay-skip = Skip
 launcher-update-error-macos-manual = Built-in installation is disabled on macOS. Manual update only.
 launcher-update-error-unsupported-platform = Auto-install is not supported on this platform.
 launcher-update-progress-preparing = Preparing download...
+marsey-Performance-Mode = Performance mode
+marsey-Performance-Mode-Desc = Turns off VSync, soft shadows and light blur, lowers light and background quality. Overrides these in-game settings while enabled.

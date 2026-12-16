@@ -164,6 +164,11 @@
                 </StackPanel>
 
                 <StackPanel>
+                    <CheckBox IsChecked="{Binding PerformanceMode}" Content="{loc:Loc marsey-Performance-Mode}" />
+                    <TextBlock Text="{loc:Loc marsey-Performance-Mode-Desc}" Margin="26,2,0,0" Opacity="0.5" FontSize="11" TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <StackPanel>
                     <CheckBox IsChecked="{Binding DynamicPgo}" Content="{loc:Loc marsey-Experimental-Performance-Options-Short}" />
                     <TextBlock Text="{loc:Loc marsey-Experimental-Performance-Options}" Margin="26,2,0,0" Opacity="0.5" FontSize="11" TextWrapping="Wrap"/>
                 </StackPanel>

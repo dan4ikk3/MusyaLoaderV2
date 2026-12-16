@@ -28,6 +28,11 @@ public static class CVars
     public static readonly CVarDef<bool> DynamicPgo = CVarDef.Create("DynamicPgo", true);
 
     /// <summary>
+    /// Start the client with cheaper graphics settings.
+    /// </summary>
+    public static readonly CVarDef<bool> PerformanceMode = CVarDef.Create("PerformanceMode", false);
+
+    /// <summary>
     /// On first launch, the launcher tells you that SS14 is EARLY ACCESS.
     /// This stores whether they dismissed that, though people will insist on pretending it defaults to true.
     /// </summary>
