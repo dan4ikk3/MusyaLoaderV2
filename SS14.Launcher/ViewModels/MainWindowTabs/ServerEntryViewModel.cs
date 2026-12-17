@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.ComponentModel;
 using Microsoft.Toolkit.Mvvm.ComponentModel;
 using Microsoft.Toolkit.Mvvm.Messaging;
@@ -101,12 +102,19 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
         }
     }
 
-    public void SaveGroupPressed()
+    public string[] GroupChoices => _cfg.FavoriteServers.Items
+        .Select(f => f.Group)
+        .OfType<string>()
+        .Distinct()
+        .OrderBy(g => g)
+        .ToArray();
+
+    public void SetGroup(string? group)
     {
         if (Favorite == null || !IsFavorite)
             return;
 
-        _cfg.SetFavoriteGroup(Favorite, GroupText);
+        _cfg.SetFavoriteGroup(Favorite, group);
         _cfg.CommitConfig();
     }
 

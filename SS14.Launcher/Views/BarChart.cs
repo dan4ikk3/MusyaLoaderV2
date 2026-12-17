@@ -9,6 +9,7 @@ namespace SS14.Launcher.Views;
 
 public sealed class BarChart : Control
 {
+    private static readonly IBrush Bar = new SolidColorBrush(Color.Parse("#5EF6FF"));
     private readonly IReadOnlyList<double> _values;
 
     public BarChart(IReadOnlyList<double> values)
@@ -27,7 +28,7 @@ public sealed class BarChart : Control
         for (var i = 0; i < _values.Count; i++)
         {
             var height = _values[i] / max * (Bounds.Height - 2);
-            context.FillRectangle(Brushes.DeepPink,
+            context.FillRectangle(Bar,
                 new Rect(i * step, Bounds.Height - height, Math.Max(1, step - 2), height));
         }
 

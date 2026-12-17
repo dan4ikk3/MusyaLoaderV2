@@ -33,11 +33,18 @@ public sealed class CyberpunkHud : Control
         set => SetValue(SecondaryProperty, value);
     }
 
-    static CyberpunkHud() => AffectsRender<CyberpunkHud>(PrimaryProperty, SecondaryProperty);
+    public static readonly StyledProperty<bool> ShardsProperty =
+        AvaloniaProperty.Register<CyberpunkHud, bool>(nameof(Shards));
+
+    public bool Shards
+    {
+        get => GetValue(ShardsProperty);
+        set => SetValue(ShardsProperty, value);
+    }
+
+    static CyberpunkHud() => AffectsRender<CyberpunkHud>(PrimaryProperty, SecondaryProperty, ShardsProperty);
 
     private static readonly IBrush Yellow = new SolidColorBrush(Color.Parse("#FCEE0A"));
-    private static readonly IBrush Building = new SolidColorBrush(Color.Parse("#2C2450"));
-    private static readonly IBrush Scanline = new SolidColorBrush(Color.Parse("#12000000"));
 
     // The user's own art (a character, a mascot), shown in the bottom right corner.
     private static Bitmap? _art;
@@ -101,11 +108,12 @@ public sealed class CyberpunkHud : Control
         if (w <= 0 || h <= 0)
             return;
 
-        using (context.PushOpacity(0.22))
+        using (context.PushOpacity(0.35))
         {
-            DrawSun(context, new Point(w * 0.78, h - 70), 55);
-            DrawCity(context, w, h);
-            DrawGrid(context, w, h);
+            if (Shards)
+                DrawShards(context, w, h);
+            else
+                DrawGauges(context, w, h);
         }
 
         if (!_artLoaded)
@@ -122,56 +130,41 @@ public sealed class CyberpunkHud : Control
                 context.DrawImage(art, new Rect(w - width, h - height, width, height));
         }
 
-        for (double y = 0; y < h; y += 4)
-            context.FillRectangle(Scanline, new Rect(0, y, w, 1));
-
         using (context.PushOpacity(0.8))
             DrawCorners(context, w, h);
     }
 
-    private void DrawSun(DrawingContext context, Point center, double radius)
+    // Segmented side bars, like an implant screen.
+    private void DrawGauges(DrawingContext context, double w, double h)
     {
-        // Horizontal slices with widening gaps.
-        for (double y = -radius; y < radius; y += 7)
+        for (var i = 0; i < 28; i++)
         {
-            var half = Math.Sqrt(radius * radius - y * y);
-            var thickness = Math.Max(2, 5 - (y + radius) / 30);
-            context.FillRectangle(Secondary, new Rect(center.X - half, center.Y + y, half * 2, thickness));
+            var y = h - 40 - i * 7;
+            var lit = i < 11;
+            context.FillRectangle(lit ? Yellow : Secondary, new Rect(6, y, lit ? 14 : 8, 3));
+            context.FillRectangle(lit ? Primary : Secondary, new Rect(w - (lit ? 20 : 14), y, lit ? 14 : 8, 3));
         }
     }
 
-    private void DrawCity(DrawingContext context, double w, double h)
+    // Jagged red blades with white paint speckles from the top left corner.
+    private void DrawShards(DrawingContext context, double w, double h)
     {
-        // Fixed seed: the skyline stays the same after a redraw.
-        var random = new Random(2077);
-        for (double x = 0; x < w;)
+        void Polygon(IBrush brush, params Point[] points) =>
+            context.DrawGeometry(brush, null, new PolylineGeometry(points, true) );
+
+        Polygon(Secondary, new(0, 0), new(260, 0), new(150, 26), new(210, 38), new(96, 56),
+            new(132, 92), new(48, 82), new(62, 170), new(22, 116), new(0, 210));
+        Polygon(Yellow, new(w, h), new(w - 190, h), new(w - 70, h - 22), new(w - 120, h - 52), new(w, h - 120));
+        Polygon(Primary, new(w, h - 30), new(w - 90, h - 8), new(w - 30, h - 44), new(w, h - 190));
+
+        var random = new Random(7);
+        for (var i = 0; i < 70; i++)
         {
-            var width = random.Next(28, 64);
-            var height = random.Next(30, 110);
-            var top = h - 30 - height;
-            context.FillRectangle(Building, new Rect(x, top, width, height));
-            context.FillRectangle(Primary, new Rect(x, top, width, 1));
-
-            for (var wy = top + 8; wy < h - 38; wy += 9)
-            for (var wx = x + 5; wx < x + width - 6; wx += 9)
-            {
-                if (random.Next(5) == 0)
-                    context.FillRectangle(random.Next(3) == 0 ? Yellow : Primary, new Rect(wx, wy, 3, 3));
-            }
-
-            x += width + 3;
+            var x = random.NextDouble() * 130;
+            var y = random.NextDouble() * 70 * (1 - x / 180);
+            var size = random.Next(1, 4);
+            context.FillRectangle(Brushes.White, new Rect(x, y, size, size));
         }
-    }
-
-    private void DrawGrid(DrawingContext context, double w, double h)
-    {
-        var pen = new Pen(Secondary, 1);
-        var horizon = h - 30;
-        for (var i = -12; i <= 12; i++)
-            context.DrawLine(pen, new Point(w / 2 + i * 26, horizon), new Point(w / 2 + i * 110, h));
-
-        for (double offset = 0; offset < 30; offset = offset * 1.6 + 3)
-            context.DrawLine(pen, new Point(0, horizon + offset), new Point(w, horizon + offset));
     }
 
     private void DrawCorners(DrawingContext context, double w, double h)

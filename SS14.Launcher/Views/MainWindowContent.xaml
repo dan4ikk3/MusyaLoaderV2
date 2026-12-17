@@ -272,7 +272,8 @@
 
     <v:CyberpunkHud IsVisible="{DynamicResource CyberpunkHudVisible}"
                     Primary="{DynamicResource HudPrimaryBrush}"
-                    Secondary="{DynamicResource HudSecondaryBrush}" />
+                    Secondary="{DynamicResource HudSecondaryBrush}"
+                    Shards="{DynamicResource HudShards}" />
 
     <ContentControl Classes="OverlayBox" Name="DragDropOverlay" IsVisible="False">
       <TextBlock Text="{loc:Loc main-window-drag-drop-prompt}" />

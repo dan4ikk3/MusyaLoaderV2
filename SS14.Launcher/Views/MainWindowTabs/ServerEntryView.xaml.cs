@@ -1,5 +1,6 @@
 using SS14.Launcher.ViewModels.MainWindowTabs;
 using System;
+using SS14.Launcher.ViewModels;
 using System.Linq;
 using Avalonia;
 using Avalonia.Controls;
@@ -27,14 +28,32 @@ public partial class ServerEntryView : UserControl
     // Sets the style for the link buttons correctly so that they look correct
     private void ShowStats(object? sender, Avalonia.Interactivity.RoutedEventArgs args)
     {
-        if (DataContext is ServerEntryViewModel vm && TopLevel.GetTopLevel(this) is Window owner)
-            new StatsWindow(vm.ServerAddress, vm.Name).Show(owner);
+        if (DataContext is ServerEntryViewModel vm && TopLevel.GetTopLevel(this)?.DataContext is MainWindowViewModel window)
+            window.ShowStats(vm.ServerAddress);
     }
 
     private async void CopyAddress(object? sender, Avalonia.Interactivity.RoutedEventArgs args)
     {
         if (DataContext is ServerEntryViewModel vm && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
             await clipboard.SetTextAsync(vm.ServerAddress);
+    }
+
+    private void PickGroup(object? sender, Avalonia.Interactivity.RoutedEventArgs args)
+    {
+        if (DataContext is ServerEntryViewModel vm && sender is Button { Content: string group })
+            vm.SetGroup(group);
+    }
+
+    private void ClearGroup(object? sender, Avalonia.Interactivity.RoutedEventArgs args)
+    {
+        if (DataContext is ServerEntryViewModel vm)
+            vm.SetGroup(null);
+    }
+
+    private void GroupKeyDown(object? sender, Avalonia.Input.KeyEventArgs args)
+    {
+        if (args.Key == Avalonia.Input.Key.Enter && DataContext is ServerEntryViewModel vm)
+            vm.SetGroup(vm.GroupText);
     }
 
     private void ApplyStyle(object? _1, EventArgs _2)

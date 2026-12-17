@@ -53,11 +53,8 @@ public partial class OptionsTabView : UserControl
 
     private void OpenStats(object? sender, RoutedEventArgs args)
     {
-        if (TopLevel.GetTopLevel(this) is Window owner)
-        {
-            var title = LocalizationManager.Instance.GetString("stats-open");
-            new StatsWindow(null, title).Show(owner);
-        }
+        if (TopLevel.GetTopLevel(this)?.DataContext is ViewModels.MainWindowViewModel window)
+            window.ShowStats(null);
     }
 
     private async void PickArt(object? sender, RoutedEventArgs args)

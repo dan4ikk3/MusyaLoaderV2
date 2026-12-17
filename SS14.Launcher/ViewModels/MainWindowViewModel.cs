@@ -89,6 +89,7 @@ public sealed class MainWindowViewModel : ViewModelBase, IErrorOverlayOwner
         tabs.Add(HomeTab);
         tabs.Add(ServersTab);
         tabs.Add(NewsTab);
+        tabs.Add(StatsTab);
         tabs.Add(OptionsTab);
         tabs.Add(PatchesTab);
 #if DEVELOPMENT
@@ -137,6 +138,15 @@ public sealed class MainWindowViewModel : ViewModelBase, IErrorOverlayOwner
     }
 
     public MainWindow? Control { get; set; }
+
+    public StatsTabViewModel StatsTab { get; } = new();
+
+    public void ShowStats(string? address)
+    {
+        StatsTab.Address = address;
+        SelectedIndex = Tabs.IndexOf(StatsTab);
+        RunSelectedOnTab();
+    }
 
     public IReadOnlyList<MainWindowTabViewModel> Tabs { get; }
 

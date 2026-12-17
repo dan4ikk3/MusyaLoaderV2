@@ -191,23 +191,23 @@ public static class AppThemeManager
     // Night violet base, cyan lines, magenta selection, acid yellow accent.
     private static readonly IReadOnlyDictionary<string, Color> CyberpunkColors = new Dictionary<string, Color>
     {
-        ["ThemeBackgroundColor"] = Color.Parse("#0D0B1F"),
-        ["ThemePopupBackgroundColor"] = Color.Parse("#16102E"),
+        ["ThemeBackgroundColor"] = Color.Parse("#0E0B12"),
+        ["ThemePopupBackgroundColor"] = Color.Parse("#171018"),
         ["ThemeForegroundColor"] = Color.Parse("#E6F7FF"),
         ["ThemeForegroundMutedColor"] = Color.Parse("#7F78A8"),
-        ["ThemeControlMidColor"] = Color.Parse("#251A4A"),
-        ["ThemeControlHighColor"] = Color.Parse("#8A1464"),
-        ["ThemeNanoGoldColor"] = Color.Parse("#FCEE0A"),
-        ["ThemeSubTextColor"] = Color.Parse("#8FD9E8"),
-        ["ThemeStripebackEdgeColor"] = Color.Parse("#00E5FF"),
-        ["ThemeButtonHoveredColor"] = Color.Parse("#B81A82"),
-        ["ThemeTabItemSelectedColor"] = Color.Parse("#CCC2187A"),
-        ["ThemeTabItemHoveredColor"] = Color.Parse("#66007C91"),
-        ["ThemeListSeparatorColor"] = Color.Parse("#8000E5FF"),
-        ["ThemeListSeparatorColorTransparent"] = Color.Parse("#0000E5FF"),
-        ["ThemeBorderMidColor"] = Color.Parse("#00A9C4"),
-        ["ThemeBorderHighColor"] = Color.Parse("#00E5FF"),
-        ["ThemeListAltRowColor"] = Color.Parse("#171235")
+        ["ThemeControlMidColor"] = Color.Parse("#1D141C"),
+        ["ThemeControlHighColor"] = Color.Parse("#7A1F2A"),
+        ["ThemeNanoGoldColor"] = Color.Parse("#FFC83D"),
+        ["ThemeSubTextColor"] = Color.Parse("#FF8A8E"),
+        ["ThemeStripebackEdgeColor"] = Color.Parse("#FF5A5F"),
+        ["ThemeButtonHoveredColor"] = Color.Parse("#A82C38"),
+        ["ThemeTabItemSelectedColor"] = Color.Parse("#CC136C78"),
+        ["ThemeTabItemHoveredColor"] = Color.Parse("#66A82C38"),
+        ["ThemeListSeparatorColor"] = Color.Parse("#80FF5A5F"),
+        ["ThemeListSeparatorColorTransparent"] = Color.Parse("#00FF5A5F"),
+        ["ThemeBorderMidColor"] = Color.Parse("#2AA9B5"),
+        ["ThemeBorderHighColor"] = Color.Parse("#5EF6FF"),
+        ["ThemeListAltRowColor"] = Color.Parse("#141019")
     };
 
     private static bool IsNeon(LauncherTheme theme) =>
@@ -216,23 +216,23 @@ public static class AppThemeManager
     // Black-green base, red selection, toxic green lines.
     private static readonly IReadOnlyDictionary<string, Color> RedGreenColors = new Dictionary<string, Color>
     {
-        ["ThemeBackgroundColor"] = Color.Parse("#0B100E"),
-        ["ThemePopupBackgroundColor"] = Color.Parse("#121A16"),
+        ["ThemeBackgroundColor"] = Color.Parse("#090506"),
+        ["ThemePopupBackgroundColor"] = Color.Parse("#160A0D"),
         ["ThemeForegroundColor"] = Color.Parse("#EFFFF5"),
         ["ThemeForegroundMutedColor"] = Color.Parse("#7C9488"),
-        ["ThemeControlMidColor"] = Color.Parse("#16291F"),
-        ["ThemeControlHighColor"] = Color.Parse("#8E1230"),
-        ["ThemeNanoGoldColor"] = Color.Parse("#3DFF8B"),
+        ["ThemeControlMidColor"] = Color.Parse("#1C0D10"),
+        ["ThemeControlHighColor"] = Color.Parse("#B8002E"),
+        ["ThemeNanoGoldColor"] = Color.Parse("#FFF03A"),
         ["ThemeSubTextColor"] = Color.Parse("#9FE8BE"),
-        ["ThemeStripebackEdgeColor"] = Color.Parse("#FF2D55"),
-        ["ThemeButtonHoveredColor"] = Color.Parse("#C01A42"),
-        ["ThemeTabItemSelectedColor"] = Color.Parse("#CCC8163F"),
+        ["ThemeStripebackEdgeColor"] = Color.Parse("#FF0A45"),
+        ["ThemeButtonHoveredColor"] = Color.Parse("#FF0A45"),
+        ["ThemeTabItemSelectedColor"] = Color.Parse("#CCD90038"),
         ["ThemeTabItemHoveredColor"] = Color.Parse("#66137A45"),
         ["ThemeListSeparatorColor"] = Color.Parse("#803DFF8B"),
         ["ThemeListSeparatorColorTransparent"] = Color.Parse("#003DFF8B"),
-        ["ThemeBorderMidColor"] = Color.Parse("#1FA65A"),
-        ["ThemeBorderHighColor"] = Color.Parse("#3DFF8B"),
-        ["ThemeListAltRowColor"] = Color.Parse("#111C17")
+        ["ThemeBorderMidColor"] = Color.Parse("#0BB54C"),
+        ["ThemeBorderHighColor"] = Color.Parse("#0BFF6A"),
+        ["ThemeListAltRowColor"] = Color.Parse("#120A0C")
     };
 
     public static LauncherTheme Normalize(int cvarValue)
@@ -253,9 +253,10 @@ public static class AppThemeManager
 
         _currentTheme = theme;
         var redGreen = theme == LauncherTheme.RedGreenNeon;
+        app.Resources["HudShards"] = redGreen;
         app.Resources["CyberpunkHudVisible"] = IsNeon(theme) && decorEnabled;
-        app.Resources["HudPrimaryBrush"] = new SolidColorBrush(Color.Parse(redGreen ? "#3DFF8B" : "#00E5FF"));
-        app.Resources["HudSecondaryBrush"] = new SolidColorBrush(Color.Parse(redGreen ? "#FF2D55" : "#FF2A9D"));
+        app.Resources["HudPrimaryBrush"] = new SolidColorBrush(Color.Parse(redGreen ? "#0BFF6A" : "#5EF6FF"));
+        app.Resources["HudSecondaryBrush"] = new SolidColorBrush(Color.Parse(redGreen ? "#FF0A45" : "#FF5A5F"));
         if (LastAppliedFontDescriptor == DefaultFontDescriptor)
             _ = TryApplyFont(app, DefaultFontDescriptor, out _);
 
@@ -292,14 +293,14 @@ public static class AppThemeManager
 
         if (theme == LauncherTheme.Cyberpunk)
         {
-            gradientStart = Color.Parse("#07121F");
-            gradientEnd = Color.Parse("#2A0A35");
+            gradientStart = Color.Parse("#2A0C12");
+            gradientEnd = Color.Parse("#07101A");
         }
 
         if (theme == LauncherTheme.RedGreenNeon)
         {
-            gradientStart = Color.Parse("#06170F");
-            gradientEnd = Color.Parse("#2B0712");
+            gradientStart = Color.Parse("#3A0414");
+            gradientEnd = Color.Parse("#03140B");
         }
 
         if (theme == LauncherTheme.Custom && customColors != null)
@@ -311,10 +312,13 @@ public static class AppThemeManager
         if (gradientEnabled)
         {
             var gradientMid = Mix(Mix(gradientStart, gradientEnd, 0.5), popup, theme == LauncherTheme.Custom ? 0.12 : 0.20);
+            if (IsNeon(theme))
+                gradientMid = Color.Parse(theme == LauncherTheme.Cyberpunk ? "#130B12" : "#090506");
+
             app.Resources["ThemeBackgroundBrush"] = new LinearGradientBrush
             {
                 StartPoint = new RelativePoint(0, 0, RelativeUnit.Relative),
-                EndPoint = new RelativePoint(1, 1, RelativeUnit.Relative),
+                EndPoint = new RelativePoint(IsNeon(theme) ? 0 : 1, 1, RelativeUnit.Relative),
                 GradientStops = new GradientStops
                 {
                     new GradientStop(gradientStart, 0.0),
@@ -1253,33 +1257,37 @@ public static class AppThemeManager
         };
     }
 
-    // Static circuit-like grid, drawn once per tile: no animation, no idle CPU.
+    // Circuit traces with solder points, drawn once per tile.
     private static IBrush CreateNeonGridBrush(Color background, Color line, Color accent)
     {
-        static Avalonia.Controls.Shapes.Path Line(string data, Color color, byte alpha) => new()
+        static Avalonia.Controls.Shapes.Path Trace(string data, Color color, byte alpha) => new()
         {
             Data = Avalonia.Media.Geometry.Parse(data),
-            Fill = new SolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B))
+            Stroke = new SolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B)),
+            StrokeThickness = 1
         };
 
         return new VisualBrush
         {
-            Visual = new Avalonia.Controls.Panel
+            Visual = new Avalonia.Controls.Canvas
             {
-                Width = 32,
-                Height = 32,
+                Width = 96,
+                Height = 96,
                 Background = new SolidColorBrush(background),
                 Children =
                 {
-                    Line("M 0 0 L 32 0 L 32 1 L 0 1 Z", line, 0x26),
-                    Line("M 0 0 L 1 0 L 1 32 L 0 32 Z", line, 0x26),
-                    Line("M 0 0 L 4 0 L 4 2 L 2 2 L 2 4 L 0 4 Z", accent, 0x99)
+                    Trace("M 0 20 L 24 20 L 36 32 L 62 32", line, 0x30),
+                    Trace("M 96 68 L 72 68 L 60 56 L 40 56", line, 0x30),
+                    Trace("M 14 96 L 14 74 L 26 62 L 26 46", line, 0x22),
+                    Trace("M 78 0 L 78 18 L 68 28 L 68 44", line, 0x22),
+                    Trace("M 62 30 L 66 30 L 66 34 L 62 34 Z", accent, 0x66),
+                    Trace("M 36 54 L 40 54 L 40 58 L 36 58 Z", accent, 0x66)
                 }
             },
             TileMode = TileMode.Tile,
             Stretch = Stretch.Fill,
-            SourceRect = new RelativeRect(0, 0, 32, 32, RelativeUnit.Absolute),
-            DestinationRect = new RelativeRect(0, 0, 32, 32, RelativeUnit.Absolute)
+            SourceRect = new RelativeRect(0, 0, 96, 96, RelativeUnit.Absolute),
+            DestinationRect = new RelativeRect(0, 0, 96, 96, RelativeUnit.Absolute)
         };
     }
 
