@@ -10,6 +10,8 @@ using System.Net.Http.Json;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
+using SS14.Launcher.ViewModels;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
@@ -110,12 +112,22 @@ public partial class Connector : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref _privacyPolicyDifferentVersion, value);
     }
 
+    private volatile bool _lostConnection;
+    private TimeSpan? _droppedAfter;
+
+    // Only network losses. Kicks and bans carry other reasons and are left alone.
+    private static readonly Regex LostConnectionLine = new(
+        @"\bnet: .*: Disconnected \(.*(timed out|shutting down|restart)", RegexOptions.IgnoreCase);
+
     public async void Connect(string address, CancellationToken cancel = default)
     {
         LaunchFailureReason = null;
         try
         {
             await ConnectInternalAsync(address, cancel);
+
+            if (_droppedAfter is { } ranFor)
+                AutoReconnect.OnDropped(address, ranFor);
         }
         catch (ConnectException e)
         {
@@ -387,7 +399,11 @@ public partial class Connector : ReactiveObject
             if (!clientProc.HasExited)
             {
                 Status = ConnectionStatus.ClientRunning;
+                var started = DateTime.UtcNow;
                 await waitClient;
+
+                if (isConnectionLaunch && (_lostConnection || clientProc.ExitCode != 0))
+                    _droppedAfter = DateTime.UtcNow - started;
                 return;
             }
 
@@ -676,7 +692,7 @@ public partial class Connector : ReactiveObject
         }
 
         Process? process = Process.Start(startInfo);
-        if (process != null && _cfg.GetCVar(CVars.LogClient))
+        if (process != null && (_cfg.GetCVar(CVars.LogClient) || _cfg.GetCVar(CVars.AutoReconnectSeconds) > 0))
         {
             SetupManualPipeLogging(process);
         }
@@ -996,7 +1012,8 @@ public partial class Connector : ReactiveObject
 
     private void ConfigureLogging(ProcessStartInfo startInfo)
     {
-        if (!_cfg.GetCVar(CVars.LogClient)) return;
+        // Auto reconnect reads the client output to notice a lost connection.
+        if (!_cfg.GetCVar(CVars.LogClient) && _cfg.GetCVar(CVars.AutoReconnectSeconds) <= 0) return;
 
         startInfo.RedirectStandardOutput = true;
         startInfo.RedirectStandardError = true;
@@ -1199,12 +1216,13 @@ public partial class Connector : ReactiveObject
         MarseyConf.Dumper = false;
     }
 
-    private static async void PipeOutput(Process process, Stream targetStdout, Stream targetStderr, Stream? targetStdmarsey)
+    private async void PipeOutput(Process process, Stream targetStdout, Stream targetStderr, Stream? targetStdmarsey)
     {
         async Task DoPipe(StreamReader reader, Stream writer, Stream? marseyWriter = null)
         {
             var readStream = reader.BaseStream;
             var buf = new byte[4096];
+            var tail = "";
             while (true)
             {
                 var read = await readStream.ReadAsync(buf);
@@ -1212,6 +1230,17 @@ public partial class Connector : ReactiveObject
                 {
                     Log.Debug("EOF, ending pipe logging for {pid}.", process.Id);
                     return;
+                }
+
+                if (!_lostConnection && _cfg.GetCVar(CVars.AutoReconnectSeconds) > 0)
+                {
+                    var text = tail + Encoding.UTF8.GetString(buf, 0, read);
+                    tail = text.Length > 300 ? text[^300..] : text;
+                    if (LostConnectionLine.IsMatch(text))
+                    {
+                        _lostConnection = true;
+                        KillClient(process);
+                    }
                 }
 
                 if (MarseyConf.SeparateLogger && marseyWriter != null && buf.AsSpan(0, read).StartsWith(Encoding.UTF8.GetBytes($"[{MarseyVars.MarseyLoggerPrefix}]")))
@@ -1229,6 +1258,18 @@ public partial class Connector : ReactiveObject
             DoPipe(process.StandardError, targetStderr));
     }
     // --- MARSEY PATCH END ---
+
+    private static void KillClient(Process process)
+    {
+        try
+        {
+            process.Kill(true);
+        }
+        catch (Exception e)
+        {
+            Log.Warning(e, "Could not close the client before reconnecting");
+        }
+    }
 
     private static void ConfigureMultiWindow(ContentLaunchInfo launchInfo, ProcessStartInfo startInfo)
     {

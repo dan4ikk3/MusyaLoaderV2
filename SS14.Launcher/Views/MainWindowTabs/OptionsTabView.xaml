@@ -163,6 +163,11 @@
                     <TextBlock Text="{loc:Loc marsey-Compatibility-Mode}" Margin="26,2,0,0" Opacity="0.5" FontSize="11" TextWrapping="Wrap"/>
                 </StackPanel>
 
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{loc:Loc reconnect-setting}" TextWrapping="Wrap" />
+                    <ComboBox ItemsSource="{Binding ReconnectChoices}" SelectedItem="{Binding AutoReconnectSeconds}" />
+                </StackPanel>
+
                 <StackPanel>
                     <CheckBox IsChecked="{Binding PerformanceMode}" Content="{loc:Loc marsey-Performance-Mode}" />
                     <TextBlock Text="{loc:Loc marsey-Performance-Mode-Desc}" Margin="26,2,0,0" Opacity="0.5" FontSize="11" TextWrapping="Wrap"/>

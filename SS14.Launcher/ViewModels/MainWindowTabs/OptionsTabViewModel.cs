@@ -92,6 +92,7 @@ public class OptionsTabViewModel : MainWindowTabViewModel, INotifyPropertyChange
         LauncherTheme.EmeraldDusk,
         LauncherTheme.CopperNight,
         LauncherTheme.Cyberpunk,
+        LauncherTheme.RedGreenNeon,
         LauncherTheme.Light,
         LauncherTheme.Custom
     };
@@ -608,6 +609,20 @@ public class OptionsTabViewModel : MainWindowTabViewModel, INotifyPropertyChange
         {
             Cfg.SetCVar(CVars.CompatMode, value);
             Cfg.CommitConfig();
+        }
+    }
+
+    public int[] ReconnectChoices { get; } = [0, 10, 15, 30, 60, 120];
+
+    public int AutoReconnectSeconds
+    {
+        get => Cfg.GetCVar(CVars.AutoReconnectSeconds);
+        set
+        {
+            Cfg.SetCVar(CVars.AutoReconnectSeconds, value);
+            Cfg.CommitConfig();
+            if (value == 0)
+                AutoReconnect.Stop();
         }
     }
 
@@ -1637,6 +1652,7 @@ public class ThemeDescriptionConverter : IValueConverter
             LauncherTheme.CopperNight => LocalizationManager.Instance.GetString("marsey-Theme-CopperNight"),
             LauncherTheme.Custom => LocalizationManager.Instance.GetString("marsey-Theme-Custom"),
             LauncherTheme.Cyberpunk => LocalizationManager.Instance.GetString("marsey-Theme-Cyberpunk"),
+            LauncherTheme.RedGreenNeon => LocalizationManager.Instance.GetString("marsey-Theme-RedGreenNeon"),
             _ => LocalizationManager.Instance.GetString("marsey-Theme-Dark")
         };
     }

@@ -14,7 +14,7 @@ public static class NotificationPopup
 {
     private static int _open;
 
-    public static void Show(string title, string message)
+    public static void Show(string title, string message, Action? onClick = null)
     {
         var panel = new StackPanel { Margin = new Thickness(12), Spacing = 4, VerticalAlignment = VerticalAlignment.Center };
         panel.Children.Add(new TextBlock { Text = title, FontWeight = FontWeight.Bold, TextTrimming = TextTrimming.CharacterEllipsis });
@@ -31,7 +31,11 @@ public static class NotificationPopup
             SystemDecorations = SystemDecorations.BorderOnly,
             Content = panel
         };
-        window.PointerPressed += (_, _) => window.Close();
+        window.PointerPressed += (_, _) =>
+        {
+            onClick?.Invoke();
+            window.Close();
+        };
         window.Closed += (_, _) => _open--;
 
         if (window.Screens.Primary is { } screen)

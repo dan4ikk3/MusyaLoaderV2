@@ -15,10 +15,28 @@ namespace SS14.Launcher.Views;
 /// </summary>
 public sealed class CyberpunkHud : Control
 {
-    private static readonly IBrush Cyan = new SolidColorBrush(Color.Parse("#00E5FF"));
-    private static readonly IBrush Magenta = new SolidColorBrush(Color.Parse("#FF2A9D"));
+    public static readonly StyledProperty<IBrush> PrimaryProperty =
+        AvaloniaProperty.Register<CyberpunkHud, IBrush>(nameof(Primary), Brushes.Cyan);
+
+    public static readonly StyledProperty<IBrush> SecondaryProperty =
+        AvaloniaProperty.Register<CyberpunkHud, IBrush>(nameof(Secondary), Brushes.Magenta);
+
+    public IBrush Primary
+    {
+        get => GetValue(PrimaryProperty);
+        set => SetValue(PrimaryProperty, value);
+    }
+
+    public IBrush Secondary
+    {
+        get => GetValue(SecondaryProperty);
+        set => SetValue(SecondaryProperty, value);
+    }
+
+    static CyberpunkHud() => AffectsRender<CyberpunkHud>(PrimaryProperty, SecondaryProperty);
+
     private static readonly IBrush Yellow = new SolidColorBrush(Color.Parse("#FCEE0A"));
-    private static readonly IBrush Building = new SolidColorBrush(Color.Parse("#3A1C6E"));
+    private static readonly IBrush Building = new SolidColorBrush(Color.Parse("#2C2450"));
     private static readonly IBrush Scanline = new SolidColorBrush(Color.Parse("#12000000"));
 
     // The user's own art (a character, a mascot), shown in the bottom right corner.
@@ -59,18 +77,18 @@ public sealed class CyberpunkHud : Control
             DrawCorners(context, w, h);
     }
 
-    private static void DrawSun(DrawingContext context, Point center, double radius)
+    private void DrawSun(DrawingContext context, Point center, double radius)
     {
         // Horizontal slices with widening gaps.
         for (double y = -radius; y < radius; y += 7)
         {
             var half = Math.Sqrt(radius * radius - y * y);
             var thickness = Math.Max(2, 5 - (y + radius) / 30);
-            context.FillRectangle(Magenta, new Rect(center.X - half, center.Y + y, half * 2, thickness));
+            context.FillRectangle(Secondary, new Rect(center.X - half, center.Y + y, half * 2, thickness));
         }
     }
 
-    private static void DrawCity(DrawingContext context, double w, double h)
+    private void DrawCity(DrawingContext context, double w, double h)
     {
         // Fixed seed: the skyline stays the same after a redraw.
         var random = new Random(2077);
@@ -80,22 +98,22 @@ public sealed class CyberpunkHud : Control
             var height = random.Next(30, 110);
             var top = h - 30 - height;
             context.FillRectangle(Building, new Rect(x, top, width, height));
-            context.FillRectangle(Cyan, new Rect(x, top, width, 1));
+            context.FillRectangle(Primary, new Rect(x, top, width, 1));
 
             for (var wy = top + 8; wy < h - 38; wy += 9)
             for (var wx = x + 5; wx < x + width - 6; wx += 9)
             {
                 if (random.Next(5) == 0)
-                    context.FillRectangle(random.Next(3) == 0 ? Yellow : Cyan, new Rect(wx, wy, 3, 3));
+                    context.FillRectangle(random.Next(3) == 0 ? Yellow : Primary, new Rect(wx, wy, 3, 3));
             }
 
             x += width + 3;
         }
     }
 
-    private static void DrawGrid(DrawingContext context, double w, double h)
+    private void DrawGrid(DrawingContext context, double w, double h)
     {
-        var pen = new Pen(Magenta, 1);
+        var pen = new Pen(Secondary, 1);
         var horizon = h - 30;
         for (var i = -12; i <= 12; i++)
             context.DrawLine(pen, new Point(w / 2 + i * 26, horizon), new Point(w / 2 + i * 110, h));
@@ -104,10 +122,10 @@ public sealed class CyberpunkHud : Control
             context.DrawLine(pen, new Point(0, horizon + offset), new Point(w, horizon + offset));
     }
 
-    private static void DrawCorners(DrawingContext context, double w, double h)
+    private void DrawCorners(DrawingContext context, double w, double h)
     {
-        var cyan = new Pen(Cyan, 2);
-        var magenta = new Pen(Magenta, 2);
+        var cyan = new Pen(Primary, 2);
+        var magenta = new Pen(Secondary, 2);
 
         context.DrawLine(cyan, new Point(2, 40), new Point(2, 12));
         context.DrawLine(cyan, new Point(2, 12), new Point(12, 2));

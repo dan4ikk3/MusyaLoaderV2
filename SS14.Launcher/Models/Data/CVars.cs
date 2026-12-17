@@ -28,6 +28,11 @@ public static class CVars
     public static readonly CVarDef<bool> DynamicPgo = CVarDef.Create("DynamicPgo", true);
 
     /// <summary>
+    /// Delay before reconnecting after a lost connection or a crash. 0 disables it.
+    /// </summary>
+    public static readonly CVarDef<int> AutoReconnectSeconds = CVarDef.Create("AutoReconnectSeconds", 0);
+
+    /// <summary>
     /// Start the client with cheaper graphics settings.
     /// </summary>
     public static readonly CVarDef<bool> PerformanceMode = CVarDef.Create("PerformanceMode", false);

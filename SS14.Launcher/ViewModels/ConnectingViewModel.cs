@@ -94,6 +94,16 @@ public class ConnectingViewModel : ViewModelBase
                 this.RaisePropertyChanged(nameof(IsErrored));
                 this.RaisePropertyChanged(nameof(IsAskingPrivacyPolicy));
 
+                if (val == Connector.ConnectionStatus.Cancelled)
+                    AutoReconnect.Stop();
+
+                if (val == Connector.ConnectionStatus.ConnectionFailed && AutoReconnect.Address is { } retrying)
+                {
+                    CloseOverlay();
+                    AutoReconnect.Schedule(retrying);
+                    return;
+                }
+
                 if (val == Connector.ConnectionStatus.ClientRunning
                     || val == Connector.ConnectionStatus.Cancelled
                     || val == Connector.ConnectionStatus.ClientExited && !_connector.ClientExitedBadly)
@@ -255,10 +265,15 @@ public class ConnectingViewModel : ViewModelBase
         ? _loc.GetString("connecting-privacy-policy-text-version-changed")
         : _loc.GetString("connecting-privacy-policy-text");
 
-    public static void StartConnect(MainWindowViewModel windowVm, string address, string? givenReason = null)
+    public static void StartConnect(MainWindowViewModel windowVm, string address, string? givenReason = null, bool retry = false)
     {
         if (windowVm.ConnectingVM != null)
             return;
+
+        // A manual connect cancels the pending retries.
+        if (!retry)
+            AutoReconnect.Stop();
+        AutoReconnect.Attach(windowVm);
 
         var connector = new Connector();
         var vm = new ConnectingViewModel(connector, windowVm, givenReason, ConnectionType.Server);

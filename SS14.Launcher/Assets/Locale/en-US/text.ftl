@@ -703,3 +703,6 @@ favorite-group-save = Save group
 favorite-notify = Notify me
 notify-free-slot = A slot is free
 notify-round-started = A new round has started
+marsey-Theme-RedGreenNeon = Red-green neon
+reconnect-pending = Reconnecting in { $seconds } s. Click to cancel.
+reconnect-setting = Reconnect after a lost connection or crash, seconds (0 = off)

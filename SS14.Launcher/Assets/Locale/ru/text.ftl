@@ -876,3 +876,6 @@ favorite-group-save = Сохранить группу
 favorite-notify = Уведомлять
 notify-free-slot = Освободилось место
 notify-round-started = Начался новый раунд
+marsey-Theme-RedGreenNeon = Красно-зелёный неон
+reconnect-pending = Переподключение через { $seconds } с. Нажмите, чтобы отменить.
+reconnect-setting = Переподключаться после обрыва связи или вылета, секунды (0 = выкл.)
