@@ -51,6 +51,32 @@ public partial class OptionsTabView : UserControl
         await new HubSettingsDialog().ShowDialog((Window)this.GetVisualRoot()!);
     }
 
+    private void OpenStats(object? sender, RoutedEventArgs args)
+    {
+        if (TopLevel.GetTopLevel(this) is Window owner)
+        {
+            var title = LocalizationManager.Instance.GetString("stats-open");
+            new StatsWindow(null, title).Show(owner);
+        }
+    }
+
+    private async void PickArt(object? sender, RoutedEventArgs args)
+    {
+        if (TopLevel.GetTopLevel(this)?.StorageProvider is not { } storage)
+            return;
+
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            AllowMultiple = false,
+            FileTypeFilter = new[] { new FilePickerFileType("PNG") { Patterns = new[] { "*.png" } } }
+        });
+
+        if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
+            CyberpunkHud.SetArt(path);
+    }
+
+    private void RemoveArt(object? sender, RoutedEventArgs args) => CyberpunkHud.SetArt(null);
+
     private async void PickCustomFont(object? sender, RoutedEventArgs args)
     {
         var topLevel = TopLevel.GetTopLevel(this);

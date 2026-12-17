@@ -706,3 +706,17 @@ notify-round-started = A new round has started
 marsey-Theme-RedGreenNeon = Red-green neon
 reconnect-pending = Reconnecting in { $seconds } s. Click to cancel.
 reconnect-setting = Reconnect after a lost connection or crash, seconds (0 = off)
+server-stats = Statistics
+server-copy-address = Copy address
+stats-visits = Visits: { $count }
+stats-hours = Hours played: { $hours }
+stats-last = Last visit: { $date }
+stats-per-day = Hours per day, last 14 days (peak { $max })
+stats-top = Top servers (hours)
+stats-online = Players over the last 24 hours (peak { $max })
+stats-note = My note (only on this computer)
+stats-track = Keep local play statistics
+stats-copy-toggle = Show the "Copy address" button
+stats-open = My statistics
+art-pick = Theme picture (PNG)
+art-remove = Remove picture

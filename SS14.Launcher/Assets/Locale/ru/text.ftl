@@ -879,3 +879,17 @@ notify-round-started = Начался новый раунд
 marsey-Theme-RedGreenNeon = Красно-зелёный неон
 reconnect-pending = Переподключение через { $seconds } с. Нажмите, чтобы отменить.
 reconnect-setting = Переподключаться после обрыва связи или вылета, секунды (0 = выкл.)
+server-stats = Статистика
+server-copy-address = Копировать адрес
+stats-visits = Заходов: { $count }
+stats-hours = Часов в игре: { $hours }
+stats-last = Последний заход: { $date }
+stats-per-day = Часы по дням за 14 дней (максимум { $max })
+stats-top = Топ серверов (часы)
+stats-online = Онлайн за последние 24 часа (максимум { $max })
+stats-note = Моя заметка (только на этом компьютере)
+stats-track = Вести локальную статистику
+stats-copy-toggle = Показывать кнопку «Копировать адрес»
+stats-open = Моя статистика
+art-pick = Картинка темы (PNG)
+art-remove = Убрать картинку

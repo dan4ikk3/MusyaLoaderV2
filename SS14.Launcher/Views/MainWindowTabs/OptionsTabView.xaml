@@ -168,6 +168,12 @@
                     <ComboBox ItemsSource="{Binding ReconnectChoices}" SelectedItem="{Binding AutoReconnectSeconds}" />
                 </StackPanel>
 
+                <StackPanel Spacing="4">
+                    <CheckBox IsChecked="{Binding TrackStats}" Content="{loc:Loc stats-track}" />
+                    <CheckBox IsChecked="{Binding ShowCopyAddress}" Content="{loc:Loc stats-copy-toggle}" />
+                    <Button Content="{loc:Loc stats-open}" Click="OpenStats" HorizontalAlignment="Left" />
+                </StackPanel>
+
                 <StackPanel>
                     <CheckBox IsChecked="{Binding PerformanceMode}" Content="{loc:Loc marsey-Performance-Mode}" />
                     <TextBlock Text="{loc:Loc marsey-Performance-Mode-Desc}" Margin="26,2,0,0" Opacity="0.5" FontSize="11" TextWrapping="Wrap"/>
@@ -393,6 +399,11 @@
               <StackPanel>
                 <CheckBox IsChecked="{Binding ThemeGradient}" Content="{loc:Loc marsey-Theme-Gradient}" />
                 <TextBlock Text="{loc:Loc marsey-Theme-Gradient-Desc}" Margin="26,2,0,0" Opacity="0.5" FontSize="11" TextWrapping="Wrap"/>
+              </StackPanel>
+
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Content="{loc:Loc art-pick}" Click="PickArt" />
+                <Button Content="{loc:Loc art-remove}" Click="RemoveArt" />
               </StackPanel>
 
               <StackPanel>

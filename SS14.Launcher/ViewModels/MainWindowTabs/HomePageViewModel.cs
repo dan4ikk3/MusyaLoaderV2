@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using SS14.Launcher.Models;
 using System.Diagnostics.CodeAnalysis;
 using System.Reactive.Subjects;
 using System.Threading.Tasks;
@@ -35,6 +36,7 @@ public class HomePageViewModel : MainWindowTabViewModel
     private readonly BehaviorSubject<IComparer<ServerEntryViewModel>> _favoriteOrder = new(CreateFavoriteComparer());
     private readonly Dictionary<string, (bool Full, GameRoundStatus Status, DateTime? Start)> _watched = new();
     private bool _polling;
+    private int _tick;
 
     public HomePageViewModel(MainWindowViewModel mainWindowViewModel)
     {
@@ -98,12 +100,23 @@ public class HomePageViewModel : MainWindowTabViewModel
         _polling = true;
         try
         {
-            foreach (var favorite in _cfg.FavoriteServers.Items.Where(f => f.Notify).ToArray())
+            // Population history: every fifth tick, all favorites.
+            var sample = _cfg.GetCVar(CVars.TrackStats) && _tick++ % 5 == 0;
+            foreach (var favorite in _cfg.FavoriteServers.Items.Where(f => f.Notify || sample).ToArray())
             {
                 var data = _statusCache.GetStatusFor(favorite.Address);
                 await _statusCache.PollStatus(data);
                 if (data.Status != ServerStatusCode.Online)
                     continue;
+
+                if (sample)
+                    PlayStats.AddSample(favorite.Address, data.PlayerCount);
+
+                if (!favorite.Notify)
+                {
+                    _watched.Remove(favorite.Address);
+                    continue;
+                }
 
                 var full = data.SoftMaxPlayerCount > 0 && data.PlayerCount >= data.SoftMaxPlayerCount;
                 var now = (full, data.RoundStatus, data.RoundStartTime);
@@ -123,6 +136,9 @@ public class HomePageViewModel : MainWindowTabViewModel
 
                 _watched[favorite.Address] = now;
             }
+
+            if (sample)
+                PlayStats.Save();
         }
         finally
         {

@@ -626,6 +626,26 @@ public class OptionsTabViewModel : MainWindowTabViewModel, INotifyPropertyChange
         }
     }
 
+    public bool TrackStats
+    {
+        get => Cfg.GetCVar(CVars.TrackStats);
+        set
+        {
+            Cfg.SetCVar(CVars.TrackStats, value);
+            Cfg.CommitConfig();
+        }
+    }
+
+    public bool ShowCopyAddress
+    {
+        get => Cfg.GetCVar(CVars.ShowCopyAddress);
+        set
+        {
+            Cfg.SetCVar(CVars.ShowCopyAddress, value);
+            Cfg.CommitConfig();
+        }
+    }
+
     public bool PerformanceMode
     {
         get => Cfg.GetCVar(CVars.PerformanceMode);

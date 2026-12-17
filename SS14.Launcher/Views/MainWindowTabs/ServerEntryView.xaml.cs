@@ -24,6 +24,18 @@ public partial class ServerEntryView : UserControl
     }
 
     // Sets the style for the link buttons correctly so that they look correct
+    private void ShowStats(object? sender, Avalonia.Interactivity.RoutedEventArgs args)
+    {
+        if (DataContext is ServerEntryViewModel vm && TopLevel.GetTopLevel(this) is Window owner)
+            new StatsWindow(vm.ServerAddress, vm.Name).Show(owner);
+    }
+
+    private async void CopyAddress(object? sender, Avalonia.Interactivity.RoutedEventArgs args)
+    {
+        if (DataContext is ServerEntryViewModel vm && TopLevel.GetTopLevel(this)?.Clipboard is { } clipboard)
+            await clipboard.SetTextAsync(vm.ServerAddress);
+    }
+
     private void ApplyStyle(object? _1, EventArgs _2)
     {
         if (_linksStyled || Links.ItemCount == 0)

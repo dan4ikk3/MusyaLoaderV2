@@ -114,6 +114,7 @@ public partial class Connector : ReactiveObject
 
     private volatile bool _lostConnection;
     private TimeSpan? _droppedAfter;
+    private TimeSpan? _sessionLength;
 
     // Only network losses. Kicks and bans carry other reasons and are left alone.
     private static readonly Regex LostConnectionLine = new(
@@ -125,6 +126,9 @@ public partial class Connector : ReactiveObject
         try
         {
             await ConnectInternalAsync(address, cancel);
+
+            if (_sessionLength is { } length && _cfg.GetCVar(CVars.TrackStats))
+                PlayStats.AddSession(address, length);
 
             if (_droppedAfter is { } ranFor)
                 AutoReconnect.OnDropped(address, ranFor);
@@ -401,6 +405,9 @@ public partial class Connector : ReactiveObject
                 Status = ConnectionStatus.ClientRunning;
                 var started = DateTime.UtcNow;
                 await waitClient;
+
+                if (isConnectionLaunch)
+                    _sessionLength = DateTime.UtcNow - started;
 
                 if (isConnectionLaunch && (_lostConnection || clientProc.ExitCode != 0))
                     _droppedAfter = DateTime.UtcNow - started;

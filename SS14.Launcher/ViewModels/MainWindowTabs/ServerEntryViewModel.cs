@@ -76,6 +76,10 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
 
     private string BaseName => Favorite?.Name ?? _cacheData.Name ?? _fallbackName;
 
+    public string ServerAddress => _cacheData.Address;
+
+    public bool ShowCopyAddress => _cfg.GetCVar(CVars.ShowCopyAddress);
+
     private string? _groupText;
 
     public string GroupText

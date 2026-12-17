@@ -33,6 +33,13 @@ public static class CVars
     public static readonly CVarDef<int> AutoReconnectSeconds = CVarDef.Create("AutoReconnectSeconds", 0);
 
     /// <summary>
+    /// Keep a local history of visits and server population.
+    /// </summary>
+    public static readonly CVarDef<bool> TrackStats = CVarDef.Create("TrackStats", true);
+
+    public static readonly CVarDef<bool> ShowCopyAddress = CVarDef.Create("ShowCopyAddress", true);
+
+    /// <summary>
     /// Start the client with cheaper graphics settings.
     /// </summary>
     public static readonly CVarDef<bool> PerformanceMode = CVarDef.Create("PerformanceMode", false);

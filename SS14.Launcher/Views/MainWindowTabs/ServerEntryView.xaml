@@ -107,6 +107,11 @@
           <CheckBox IsChecked="{Binding NotifyEnabled}" Content="{loc:Loc favorite-notify}" />
         </StackPanel>
 
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="4,4,4,0">
+          <Button Content="{loc:Loc server-stats}" Click="ShowStats" />
+          <Button Content="{loc:Loc server-copy-address}" Click="CopyAddress" IsVisible="{Binding ShowCopyAddress}" />
+        </StackPanel>
+
         <Control DockPanel.Dock="Top" Height="8" />
 
         <views:RowSideAlignedPanel>

@@ -40,7 +40,53 @@ public sealed class CyberpunkHud : Control
     private static readonly IBrush Scanline = new SolidColorBrush(Color.Parse("#12000000"));
 
     // The user's own art (a character, a mascot), shown in the bottom right corner.
-    private static readonly Lazy<Bitmap?> Art = new(LoadArt);
+    private static Bitmap? _art;
+    private static bool _artLoaded;
+    private static event Action? ArtChanged;
+
+    private static string ArtPath => Path.Combine(LauncherPaths.DirUserData, "cyberpunk.png");
+
+    /// <summary>Copies the picked PNG into the data folder, null removes it.</summary>
+    public static void SetArt(string? source)
+    {
+        try
+        {
+            if (source == null)
+            {
+                File.Delete(ArtPath);
+            }
+            else
+            {
+                // Make sure it decodes before replacing the current one.
+                using (new Bitmap(source)) { }
+                if (!string.Equals(Path.GetFullPath(source), Path.GetFullPath(ArtPath), StringComparison.Ordinal))
+                    File.Copy(source, ArtPath, true);
+            }
+        }
+        catch (Exception e)
+        {
+            Log.Warning(e, "Could not change the theme picture");
+            return;
+        }
+
+        var old = _art;
+        _art = LoadArt();
+        _artLoaded = true;
+        ArtChanged?.Invoke();
+        old?.Dispose();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        ArtChanged += InvalidateVisual;
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        ArtChanged -= InvalidateVisual;
+    }
 
     public CyberpunkHud()
     {
@@ -62,7 +108,13 @@ public sealed class CyberpunkHud : Control
             DrawGrid(context, w, h);
         }
 
-        if (Art.Value is { } art)
+        if (!_artLoaded)
+        {
+            _art = LoadArt();
+            _artLoaded = true;
+        }
+
+        if (_art is { } art)
         {
             var height = Math.Min(h * 0.6, art.Size.Height);
             var width = art.Size.Width * height / art.Size.Height;
@@ -141,7 +193,7 @@ public sealed class CyberpunkHud : Control
 
     private static Bitmap? LoadArt()
     {
-        var path = Path.Combine(LauncherPaths.DirUserData, "cyberpunk.png");
+        var path = ArtPath;
         if (!File.Exists(path))
             return null;
 
