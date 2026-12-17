@@ -150,6 +150,15 @@ public sealed partial class ServerList : TemplatedControl
         set => SetAndRaise(ListProperty, ref _serverList, value);
     }
 
+    public static readonly StyledProperty<System.Windows.Input.ICommand?> SortCommandProperty =
+        AvaloniaProperty.Register<ServerList, System.Windows.Input.ICommand?>(nameof(SortCommand));
+
+    public System.Windows.Input.ICommand? SortCommand
+    {
+        get => GetValue(SortCommandProperty);
+        set => SetValue(SortCommandProperty, value);
+    }
+
     public static readonly StyledProperty<object?> ContentProperty =
         ContentControl.ContentProperty.AddOwner<ServerList>();
 

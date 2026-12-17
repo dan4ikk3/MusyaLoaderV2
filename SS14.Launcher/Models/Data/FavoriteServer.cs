@@ -8,6 +8,8 @@ public sealed class FavoriteServer : ReactiveObject
 {
     private string? _name;
     private DateTimeOffset _raiseTime;
+    private string? _group;
+    private bool _notify;
 
     // For serialization.
     public FavoriteServer()
@@ -33,6 +35,18 @@ public sealed class FavoriteServer : ReactiveObject
     {
         get => _name;
         set => this.RaiseAndSetIfChanged(ref _name, value);
+    }
+
+    public string? Group
+    {
+        get => _group;
+        set => this.RaiseAndSetIfChanged(ref _group, value);
+    }
+
+    public bool Notify
+    {
+        get => _notify;
+        set => this.RaiseAndSetIfChanged(ref _notify, value);
     }
 
     [JsonPropertyName("address")]

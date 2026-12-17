@@ -44,6 +44,8 @@ public sealed class ServerStatusCache : IServerSource
         UpdateStatusFor(reg);
     }
 
+    public Task PollStatus(ServerStatusData data) => UpdateStatusFor(data, _http, CancellationToken.None);
+
     public void BulkInitialUpdateStatus(IEnumerable<ServerStatusData> servers)
     {
         var tasksToRun = new List<ServerStatusData>();

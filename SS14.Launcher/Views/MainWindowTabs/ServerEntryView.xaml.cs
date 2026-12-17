@@ -12,36 +12,50 @@ public partial class ServerEntryView : UserControl
 {
     private ObservableRecipient? _active;
     private bool _attached;
+    private bool _linksStyled;
 
     public ServerEntryView()
     {
         InitializeComponent();
 
+        Links.ContainerPrepared += (_, _) => _linksStyled = false;
+        Links.ContainerClearing += (_, _) => _linksStyled = false;
         Links.LayoutUpdated += ApplyStyle;
     }
 
     // Sets the style for the link buttons correctly so that they look correct
     private void ApplyStyle(object? _1, EventArgs _2)
     {
+        if (_linksStyled || Links.ItemCount == 0)
+            return;
+
+        var done = true;
         for (var i = 0; i < Links.ItemCount; i++)
         {
-            if (Links.ContainerFromIndex(i) is not ContentPresenter { Child: ServerInfoLinkControl control } presenter)
+            if (Links.ContainerFromIndex(i) is not ContentPresenter presenter)
+            {
+                done = false;
                 continue;
+            }
 
             presenter.ApplyTemplate();
 
-            if (Links.ItemCount == 1)
-                return;
-
-            var style = i switch
+            if (presenter.Child is not ServerInfoLinkControl control ||
+                control.GetLogicalChildren().OfType<Button>().FirstOrDefault() is not { } button)
             {
-                0 => "OpenRight",
-                _ when i == Links.ItemCount - 1 => "OpenLeft",
-                _ => "OpenBoth",
-            };
+                done = false;
+                continue;
+            }
 
-            control.GetLogicalChildren().OfType<Button>().FirstOrDefault()?.Classes.Add(style);
+            button.Classes.Remove("OpenRight");
+            button.Classes.Remove("OpenLeft");
+            button.Classes.Remove("OpenBoth");
+
+            if (Links.ItemCount > 1)
+                button.Classes.Add(i == 0 ? "OpenRight" : i == Links.ItemCount - 1 ? "OpenLeft" : "OpenBoth");
         }
+
+        _linksStyled = done;
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

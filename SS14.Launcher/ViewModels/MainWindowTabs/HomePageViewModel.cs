@@ -3,6 +3,9 @@ using System.Linq;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Reactive.Subjects;
+using System.Threading.Tasks;
+using Avalonia.Threading;
 using Avalonia.Controls;
 using Avalonia.VisualTree;
 using DynamicData;
@@ -28,6 +31,10 @@ public class HomePageViewModel : MainWindowTabViewModel
     private readonly DataManager _cfg;
     private readonly ServerStatusCache _statusCache = new ServerStatusCache();
     private readonly ServerListCache _serverListCache;
+    private readonly LocalizationManager _loc = LocalizationManager.Instance;
+    private readonly BehaviorSubject<IComparer<ServerEntryViewModel>> _favoriteOrder = new(CreateFavoriteComparer());
+    private readonly Dictionary<string, (bool Full, GameRoundStatus Status, DateTime? Start)> _watched = new();
+    private bool _polling;
 
     public HomePageViewModel(MainWindowViewModel mainWindowViewModel)
     {
@@ -35,6 +42,13 @@ public class HomePageViewModel : MainWindowTabViewModel
         _cfg = Locator.Current.GetRequiredService<DataManager>();
         _serverListCache = Locator.Current.GetRequiredService<ServerListCache>();
         WeakReferenceMessenger.Default.Register<ServerListDisplaySettingsChanged>(this, (_, _) => RaiseServerListDisplayPropertiesChanged());
+
+        ServerSort.Changed += () => _favoriteOrder.OnNext(CreateFavoriteComparer());
+        DispatcherTimer.Run(() =>
+        {
+            _ = PollWatchedFavorites();
+            return true;
+        }, TimeSpan.FromSeconds(60));
 
         _cfg.FavoriteServers
             .Connect()
@@ -46,14 +60,7 @@ public class HomePageViewModel : MainWindowTabViewModel
                     _statusCache.InitialUpdateStatus(a.CacheData);
                 }
             })
-            .Sort(Comparer<ServerEntryViewModel>.Create((a, b) => {
-                var dc = a.Favorite!.RaiseTime.CompareTo(b.Favorite!.RaiseTime);
-                if (dc != 0)
-                {
-                    return -dc;
-                }
-                return string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase);
-            }))
+            .Sort(_favoriteOrder)
             .Bind(out var favorites)
             .Subscribe(_ =>
             {
@@ -64,6 +71,64 @@ public class HomePageViewModel : MainWindowTabViewModel
     }
 
     public ReadOnlyObservableCollection<ServerEntryViewModel> Favorites { get; }
+
+    public void SortBy(string column) => ServerSort.Toggle(column);
+
+    // Groups first (ungrouped last), then the chosen column, then "raise to top" order.
+    private static IComparer<ServerEntryViewModel> CreateFavoriteComparer()
+    {
+        var state = ServerSort.State;
+        return Comparer<ServerEntryViewModel>.Create((a, b) =>
+        {
+            var ga = a.Favorite!.Group;
+            var gb = b.Favorite!.Group;
+            var res = (ga == null).CompareTo(gb == null);
+            if (res == 0) res = string.Compare(ga, gb, StringComparison.CurrentCultureIgnoreCase);
+            if (res == 0) res = ServerSort.Compare(state, a.CacheData, b.CacheData);
+            if (res == 0) res = b.Favorite.RaiseTime.CompareTo(a.Favorite.RaiseTime);
+            return res != 0 ? res : string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase);
+        });
+    }
+
+    private async Task PollWatchedFavorites()
+    {
+        if (_polling)
+            return;
+
+        _polling = true;
+        try
+        {
+            foreach (var favorite in _cfg.FavoriteServers.Items.Where(f => f.Notify).ToArray())
+            {
+                var data = _statusCache.GetStatusFor(favorite.Address);
+                await _statusCache.PollStatus(data);
+                if (data.Status != ServerStatusCode.Online)
+                    continue;
+
+                var full = data.SoftMaxPlayerCount > 0 && data.PlayerCount >= data.SoftMaxPlayerCount;
+                var now = (full, data.RoundStatus, data.RoundStartTime);
+
+                // The first sample is only remembered.
+                if (_watched.TryGetValue(favorite.Address, out var last))
+                {
+                    var name = favorite.Name ?? data.Name ?? favorite.Address;
+                    if (last.Full && !full)
+                        NotificationPopup.Show(name, _loc.GetString("notify-free-slot"));
+
+                    var newRound = data.RoundStatus == GameRoundStatus.InRound &&
+                                   (last.Status == GameRoundStatus.InLobby || last.Start != data.RoundStartTime);
+                    if (newRound)
+                        NotificationPopup.Show(name, _loc.GetString("notify-round-started"));
+                }
+
+                _watched[favorite.Address] = now;
+            }
+        }
+        finally
+        {
+            _polling = false;
+        }
+    }
     public ObservableCollection<ServerEntryViewModel> Suggestions { get; } = new();
 
     [Reactive] public bool FavoritesEmpty { get; private set; } = true;

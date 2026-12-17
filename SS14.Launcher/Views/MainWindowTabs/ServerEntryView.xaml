@@ -100,6 +100,13 @@
           Text="{Binding FetchedFrom}"
           IsVisible="{Binding ShowFetchedFrom}" />
 
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="8" Margin="4,4,4,0"
+                    IsVisible="{Binding ViewedInFavoritesPane}">
+          <TextBox Width="180" Text="{Binding GroupText}" Watermark="{loc:Loc favorite-group}" />
+          <Button Content="{loc:Loc favorite-group-save}" Command="{Binding SaveGroupPressed}" />
+          <CheckBox IsChecked="{Binding NotifyEnabled}" Content="{loc:Loc favorite-notify}" />
+        </StackPanel>
+
         <Control DockPanel.Dock="Top" Height="8" />
 
         <views:RowSideAlignedPanel>

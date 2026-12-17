@@ -173,6 +173,14 @@ public sealed class DataManager : ReactiveObject
         _favoriteServers.AddOrUpdate(server);
     }
 
+    public void SetFavoriteGroup(FavoriteServer server, string? group)
+    {
+        // Re-add so the sorted favorites list picks up the change.
+        _favoriteServers.Remove(server);
+        server.Group = string.IsNullOrWhiteSpace(group) ? null : group.Trim();
+        _favoriteServers.AddOrUpdate(server);
+    }
+
     public void AddEngineInstallation(InstalledEngineVersion version)
     {
         _engineInstallations.AddOrUpdate(version);
@@ -291,6 +299,7 @@ public sealed class DataManager : ReactiveObject
 
         // Load from SQLite DB.
         LoadSqliteConfig(connection);
+        TokenProtector.RestrictFile(Path.Combine(LauncherPaths.DirUserData, "settings.db"));
 
         if (SelectedLoginId is { } selectedLoginId && !_logins.Lookup(selectedLoginId).HasValue)
         {
@@ -322,16 +331,30 @@ public sealed class DataManager : ReactiveObject
                 {
                     UserId = l.id,
                     Username = l.name,
-                    Token = new LoginToken(l.token, l.expires),
+                    Token = new LoginToken(TokenProtector.Unprotect(l.token), l.expires),
                     ModernHWId = l.modernhwid ?? "",
                     LegacyHWId = l.legacyhwid ?? ""
                 }));
 
+        // Encrypt tokens saved by older versions.
+        foreach (var row in sqliteConnection.Query<(Guid id, string token)>("SELECT UserId, Token FROM Login"))
+        {
+            if (TokenProtector.NeedsProtect(row.token))
+            {
+                sqliteConnection.Execute("UPDATE Login SET Token = @Token WHERE UserId = @Id",
+                    new { Token = TokenProtector.Protect(row.token), Id = row.id });
+            }
+        }
+
         // Favorites
         _favoriteServers.AddOrUpdate(
-            sqliteConnection.Query<(string addr, string name, DateTimeOffset raiseTime)>(
-                    "SELECT Address,Name,RaiseTime FROM FavoriteServer")
-                .Select(l => new FavoriteServer(l.name, l.addr, l.raiseTime)));
+            sqliteConnection.Query<(string addr, string name, DateTimeOffset raiseTime, string? group, long notify)>(
+                    "SELECT Address,Name,RaiseTime,GroupName,Notify FROM FavoriteServer")
+                .Select(l => new FavoriteServer(l.name, l.addr, l.raiseTime)
+                {
+                    Group = l.group,
+                    Notify = l.notify != 0
+                }));
 
         // Engine installations
         _engineInstallations.AddOrUpdate(
@@ -519,14 +542,16 @@ public sealed class DataManager : ReactiveObject
         {
             server.Address,
             server.RaiseTime,
-            server.Name
+            server.Name,
+            server.Group,
+            server.Notify
         };
         AddDbCommand(con =>
         {
             con.Execute(reason switch
                 {
-                    ChangeReason.Add => "INSERT INTO FavoriteServer VALUES (@Address, @Name, @RaiseTime)",
-                    ChangeReason.Update => "UPDATE FavoriteServer SET Name = @Name, RaiseTime = @RaiseTime WHERE Address = @Address",
+                    ChangeReason.Add => "INSERT INTO FavoriteServer (Address, Name, RaiseTime, GroupName, Notify) VALUES (@Address, @Name, @RaiseTime, @Group, @Notify)",
+                    ChangeReason.Update => "UPDATE FavoriteServer SET Name = @Name, RaiseTime = @RaiseTime, GroupName = @Group, Notify = @Notify WHERE Address = @Address",
                     ChangeReason.Remove => "DELETE FROM FavoriteServer WHERE Address = @Address",
                     _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, null)
                 },
@@ -542,7 +567,7 @@ public sealed class DataManager : ReactiveObject
         {
             login.UserId,
             UserName = login.Username,
-            Token = login.Token.Token,
+            Token = TokenProtector.Protect(login.Token.Token),
             Expires = login.Token.ExpireTime,
             login.ModernHWId,
             login.LegacyHWId

@@ -80,22 +80,40 @@
             </Grid.ColumnDefinitions>
 
             <Border Grid.Column="0" Classes="GridCell">
-              <TextBlock Text="{loc:Loc tab-servers-table-name}" Classes="SubText" />
+              <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Stretch"
+                      Command="{TemplateBinding SortCommand}" CommandParameter="name">
+                <TextBlock Text="{loc:Loc tab-servers-table-name}" Classes="SubText" />
+              </Button>
             </Border>
             <Border Grid.Column="1" Classes="GridCell" IsVisible="{TemplateBinding ShowModeColumn}">
-              <TextBlock Text="{loc:Loc tab-servers-table-mode}" Classes="SubText Center" />
+              <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Stretch"
+                      Command="{TemplateBinding SortCommand}" CommandParameter="mode">
+                <TextBlock Text="{loc:Loc tab-servers-table-mode}" Classes="SubText Center" />
+              </Button>
             </Border>
             <Border Grid.Column="2" Classes="GridCell" IsVisible="{TemplateBinding ShowMapColumn}">
-              <TextBlock Text="{loc:Loc tab-servers-table-map}" Classes="SubText Center" />
+              <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Stretch"
+                      Command="{TemplateBinding SortCommand}" CommandParameter="map">
+                <TextBlock Text="{loc:Loc tab-servers-table-map}" Classes="SubText Center" />
+              </Button>
             </Border>
             <Border Grid.Column="3" Classes="GridCell" IsVisible="{TemplateBinding ShowPingColumn}">
-              <TextBlock Text="{loc:Loc tab-servers-table-ping}" Classes="SubText Center" />
+              <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Stretch"
+                      Command="{TemplateBinding SortCommand}" CommandParameter="ping">
+                <TextBlock Text="{loc:Loc tab-servers-table-ping}" Classes="SubText Center" />
+              </Button>
             </Border>
             <Border Grid.Column="4" Classes="GridCell" IsVisible="{TemplateBinding ShowRoundTimeColumn}">
-              <TextBlock Text="{loc:Loc tab-servers-table-round-time}" Classes="SubText Center" />
+              <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Stretch"
+                      Command="{TemplateBinding SortCommand}" CommandParameter="time">
+                <TextBlock Text="{loc:Loc tab-servers-table-round-time}" Classes="SubText Center" />
+              </Button>
             </Border>
             <Border Grid.Column="5" Classes="GridCell" IsVisible="{TemplateBinding ShowPlayerCountColumn}">
-              <TextBlock Text="{loc:Loc tab-servers-table-players}" Classes="SubText Center" />
+              <Button Background="Transparent" BorderThickness="0" Padding="0" HorizontalAlignment="Stretch"
+                      Command="{TemplateBinding SortCommand}" CommandParameter="players">
+                <TextBlock Text="{loc:Loc tab-servers-table-players}" Classes="SubText Center" />
+              </Button>
             </Border>
             <Border Grid.Column="6" Classes="GridCell">
               <TextBlock Text="" Classes="SubText Center" />

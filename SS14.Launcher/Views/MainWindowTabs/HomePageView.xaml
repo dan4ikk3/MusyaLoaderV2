@@ -41,6 +41,7 @@
     <Panel DockPanel.Dock="Top" Classes="ScrollViewerSep" />
     <Panel>
       <mwt:ServerList List="{Binding Favorites}"
+                      SortCommand="{Binding SortBy}"
                       ShowRoundTimeColumn="{Binding ShowRoundTimeColumn}"
                       ShowPlayerCountColumn="{Binding ShowPlayerCountColumn}"
                       ShowMapColumn="{Binding ShowMapColumn}"

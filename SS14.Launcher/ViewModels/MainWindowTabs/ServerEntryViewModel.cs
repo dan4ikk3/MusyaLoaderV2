@@ -72,7 +72,39 @@ public sealed class ServerEntryViewModel : ObservableRecipient, IRecipient<Favor
         }
     }
 
-    public string Name => Favorite?.Name ?? _cacheData.Name ?? _fallbackName;
+    public string Name => ViewedInFavoritesPane && Favorite?.Group is { } group ? $"[{group}] {BaseName}" : BaseName;
+
+    private string BaseName => Favorite?.Name ?? _cacheData.Name ?? _fallbackName;
+
+    private string? _groupText;
+
+    public string GroupText
+    {
+        get => _groupText ?? Favorite?.Group ?? "";
+        set => _groupText = value;
+    }
+
+    public bool NotifyEnabled
+    {
+        get => Favorite?.Notify ?? false;
+        set
+        {
+            if (Favorite == null || Favorite.Notify == value)
+                return;
+
+            Favorite.Notify = value;
+            _cfg.CommitConfig();
+        }
+    }
+
+    public void SaveGroupPressed()
+    {
+        if (Favorite == null || !IsFavorite)
+            return;
+
+        _cfg.SetFavoriteGroup(Favorite, GroupText);
+        _cfg.CommitConfig();
+    }
 
     private string FavoriteButtonText => IsFavorite
         ? _loc.GetString("server-entry-remove-favorite")

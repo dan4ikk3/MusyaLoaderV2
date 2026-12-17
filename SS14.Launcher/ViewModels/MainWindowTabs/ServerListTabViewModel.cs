@@ -86,6 +86,7 @@ public class ServerListTabViewModel : MainWindowTabViewModel
     {
         Filters = new ServerListFiltersViewModel(windowVm.Cfg, _loc);
         Filters.FiltersUpdated += FiltersOnFiltersUpdated;
+        ServerSort.Changed += UpdateSearchedList;
 
         _windowVm = windowVm;
         _serverListCache = Locator.Current.GetRequiredService<ServerListCache>();
@@ -121,6 +122,8 @@ public class ServerListTabViewModel : MainWindowTabViewModel
     {
         _serverListCache.RequestInitialUpdate();
     }
+
+    public void SortBy(string column) => ServerSort.Toggle(column);
 
     public void RefreshPressed()
     {
@@ -184,7 +187,12 @@ public class ServerListTabViewModel : MainWindowTabViewModel
                 }
 
                 Filters.ApplyFilters(sortList);
-                sortList.Sort(ServerSortComparer.Instance);
+                var sortState = ServerSort.State;
+                sortList.Sort((x, y) =>
+                {
+                    var res = ServerSort.Compare(sortState, x, y);
+                    return res != 0 ? res : ServerSortComparer.Instance.Compare(x, y);
+                });
 
                 if (token.IsCancellationRequested) return;
 
