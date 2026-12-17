@@ -27,16 +27,44 @@ public sealed class StatsTabView : UserControl
     private static readonly IBrush Panel = new SolidColorBrush(Color.Parse("#66000000"));
 
     private StatsTabViewModel? _vm;
+    private bool _attached;
 
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        if (_vm != null)
-            _vm.Changed -= Rebuild;
+        Unsubscribe();
         _vm = DataContext as StatsTabViewModel;
+        if (_attached)
+            Subscribe();
+    }
+
+    // A new view is built on every tab switch: unsubscribe, or the view model keeps all of them alive.
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _attached = true;
+        Subscribe();
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _attached = false;
+        Unsubscribe();
+    }
+
+    private void Subscribe()
+    {
+        Unsubscribe();
         if (_vm != null)
             _vm.Changed += Rebuild;
         Rebuild();
+    }
+
+    private void Unsubscribe()
+    {
+        if (_vm != null)
+            _vm.Changed -= Rebuild;
     }
 
     private static string L(string key) => LocalizationManager.Instance.GetString(key);
