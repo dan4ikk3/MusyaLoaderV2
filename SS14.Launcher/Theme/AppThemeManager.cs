@@ -226,6 +226,7 @@ public static class AppThemeManager
         var colors = GetThemeColors(theme, customColors);
 
         _currentTheme = theme;
+        app.Resources["CyberpunkHudVisible"] = theme == LauncherTheme.Cyberpunk && decorEnabled;
         if (LastAppliedFontDescriptor == DefaultFontDescriptor)
             _ = TryApplyFont(app, DefaultFontDescriptor, out _);
 

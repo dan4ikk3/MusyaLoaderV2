@@ -270,6 +270,8 @@
 
     <v:AngleBox HorizontalAlignment="Stretch" VerticalAlignment="Stretch" />
 
+    <v:CyberpunkHud IsVisible="{DynamicResource CyberpunkHudVisible}" />
+
     <ContentControl Classes="OverlayBox" Name="DragDropOverlay" IsVisible="False">
       <TextBlock Text="{loc:Loc main-window-drag-drop-prompt}" />
     </ContentControl>

@@ -1,4 +1,5 @@
 using System;
+using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using System.Threading;
 using Avalonia.Platform.Storage;
@@ -20,6 +21,9 @@ public class ConnectingViewModel : ViewModelBase
     private readonly ConnectionType _connectionType;
     private readonly LocalizationManager _loc;
     private readonly DataManager _cfg;
+
+    // The Updater is a singleton: undisposed subscriptions would keep every closed view model alive.
+    private readonly CompositeDisposable _subscriptions = new();
 
     private readonly CancellationTokenSource _cancelSource = new CancellationTokenSource();
 
@@ -49,7 +53,7 @@ public class ConnectingViewModel : ViewModelBase
         _cfg = Locator.Current.GetRequiredService<DataManager>();
         _reasonSuffix = (givenReason != null) ? ("\n" + givenReason) : "";
 
-        this.WhenAnyValue(x => x._updater.Progress)
+        _subscriptions.Add(this.WhenAnyValue(x => x._updater.Progress)
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(progress =>
             {
@@ -58,9 +62,9 @@ public class ConnectingViewModel : ViewModelBase
                 this.RaisePropertyChanged(nameof(Progress));
                 this.RaisePropertyChanged(nameof(ProgressIndeterminate));
                 this.RaisePropertyChanged(nameof(ProgressText));
-            });
+            }));
 
-        this.WhenAnyValue(x => x._updater.Speed)
+        _subscriptions.Add(this.WhenAnyValue(x => x._updater.Speed)
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(speed =>
             {
@@ -68,17 +72,17 @@ public class ConnectingViewModel : ViewModelBase
 
                 this.RaisePropertyChanged(nameof(SpeedText));
                 this.RaisePropertyChanged(nameof(SpeedIndeterminate));
-            });
+            }));
 
-        this.WhenAnyValue(x => x._updater.Status)
+        _subscriptions.Add(this.WhenAnyValue(x => x._updater.Status)
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(status =>
             {
                 _updaterStatus = status;
                 this.RaisePropertyChanged(nameof(StatusText));
-            });
+            }));
 
-        this.WhenAnyValue(x => x._connector.Status)
+        _subscriptions.Add(this.WhenAnyValue(x => x._connector.Status)
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(val =>
             {
@@ -96,29 +100,29 @@ public class ConnectingViewModel : ViewModelBase
                 {
                     CloseOverlay();
                 }
-            });
+            }));
 
-        this.WhenAnyValue(x => x._connector.PrivacyPolicyDifferentVersion)
+        _subscriptions.Add(this.WhenAnyValue(x => x._connector.PrivacyPolicyDifferentVersion)
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ =>
             {
                 this.RaisePropertyChanged(nameof(PrivacyPolicyText));
-            });
+            }));
 
-        this.WhenAnyValue(x => x._connector.ClientExitedBadly)
+        _subscriptions.Add(this.WhenAnyValue(x => x._connector.ClientExitedBadly)
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ =>
             {
                 this.RaisePropertyChanged(nameof(StatusText));
                 this.RaisePropertyChanged(nameof(IsErrored));
-            });
+            }));
 
-        this.WhenAnyValue(x => x._connector.LaunchFailureReason)
+        _subscriptions.Add(this.WhenAnyValue(x => x._connector.LaunchFailureReason)
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ =>
             {
                 this.RaisePropertyChanged(nameof(StatusText));
-            });
+            }));
     }
 
     public float Progress
@@ -292,6 +296,7 @@ public class ConnectingViewModel : ViewModelBase
 
     private void CloseOverlay()
     {
+        _subscriptions.Dispose();
         _windowVm.ConnectingVM = null;
     }
 
