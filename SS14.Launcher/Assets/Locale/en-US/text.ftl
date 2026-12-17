@@ -720,3 +720,4 @@ stats-copy-toggle = Show the "Copy address" button
 stats-open = My statistics
 art-pick = Theme picture (PNG)
 art-remove = Remove picture
+stats-edited = The history file was changed outside the launcher.

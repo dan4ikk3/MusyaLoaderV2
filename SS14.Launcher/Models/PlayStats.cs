@@ -2,8 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Serilog;
+using SS14.Launcher.Utility;
 
 namespace SS14.Launcher.Models;
 
@@ -20,6 +23,16 @@ public static class PlayStats
         public List<Session> Sessions { get; set; } = new();
         public Dictionary<string, List<Sample>> Online { get; set; } = new();
         public Dictionary<string, string> Notes { get; set; } = new();
+
+        /// <summary>Set once the file fails the signature check, and stays set.</summary>
+        public bool Edited { get; set; }
+    }
+
+    // Stops casual editing only: whoever reads the source can sign a forged file.
+    private static string Sign(string json)
+    {
+        var key = Encoding.UTF8.GetBytes("MusyaLoader.stats:" + Environment.MachineName);
+        return Convert.ToHexString(HMACSHA256.HashData(key, Encoding.UTF8.GetBytes(json)));
     }
 
     private static string FilePath => Path.Combine(LauncherPaths.DirUserData, "stats.json");
@@ -48,7 +61,9 @@ public static class PlayStats
         {
             // Write to a temporary file so a crash cannot leave half a history.
             var temp = FilePath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(Current));
+            var json = JsonSerializer.Serialize(Current);
+            // Additionally encrypted on Windows.
+            File.WriteAllText(temp, TokenProtector.Protect(Sign(json) + "\n" + json));
             File.Move(temp, FilePath, true);
         }
         catch (Exception e)
@@ -62,7 +77,22 @@ public static class PlayStats
         try
         {
             if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<Data>(File.ReadAllText(FilePath)) ?? new Data();
+            {
+                var text = TokenProtector.Unprotect(File.ReadAllText(FilePath));
+                var split = text.IndexOf('\n');
+                var signed = split > 0 && !text.StartsWith('{');
+                var json = signed ? text[(split + 1)..] : text;
+
+                // Empty means Windows could not decrypt it: keep a copy instead of losing it.
+                if (json.Length == 0)
+                    throw new InvalidDataException("stats.json could not be decrypted");
+
+                var data = JsonSerializer.Deserialize<Data>(json) ?? new Data();
+                if (!signed || text[..split] != Sign(json))
+                    data.Edited = true;
+
+                return data;
+            }
         }
         catch (Exception e)
         {

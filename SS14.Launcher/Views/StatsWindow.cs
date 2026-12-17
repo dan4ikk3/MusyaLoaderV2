@@ -28,6 +28,8 @@ public sealed class StatsWindow : Window
         void Text(string text) => panel.Children.Add(new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap });
 
         Text(title);
+        if (data.Edited)
+            Text(loc.GetString("stats-edited"));
         Text(loc.GetString("stats-visits", ("count", sessions.Count)));
         Text(loc.GetString("stats-hours", ("hours", (sessions.Sum(s => s.Seconds) / 3600).ToString("F1"))));
         if (sessions.Count > 0)
