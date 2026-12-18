@@ -5,6 +5,8 @@ using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Serilog;
+using Splat;
+using SS14.Launcher.Models.Data;
 using SS14.Launcher.Utility;
 
 namespace SS14.Launcher.Views;
@@ -54,6 +56,8 @@ public sealed class CyberpunkHud : Control
     private static string ArtPath => Path.Combine(LauncherPaths.DirUserData, "cyberpunk.png");
 
     /// <summary>Copies the picked PNG into the data folder, null removes it.</summary>
+    public static void Refresh() => ArtChanged?.Invoke();
+
     public static void SetArt(string? source)
     {
         try
@@ -108,7 +112,7 @@ public sealed class CyberpunkHud : Control
         if (w <= 0 || h <= 0)
             return;
 
-        using (context.PushOpacity(0.35))
+        using (context.PushOpacity(Shards ? 0.6 : 0.35))
         {
             if (Shards)
                 DrawShards(context, w, h);
@@ -124,9 +128,10 @@ public sealed class CyberpunkHud : Control
 
         if (_art is { } art)
         {
-            var height = Math.Min(h * 0.6, art.Size.Height);
+            var height = Math.Min(h * 0.75, art.Size.Height);
             var width = art.Size.Width * height / art.Size.Height;
-            using (context.PushOpacity(0.35))
+            var percent = Locator.Current.GetService<DataManager>()?.GetCVar(CVars.ArtOpacity) ?? 85;
+            using (context.PushOpacity(Math.Clamp(percent, 10, 100) / 100.0))
                 context.DrawImage(art, new Rect(w - width, h - height, width, height));
         }
 
@@ -156,6 +161,9 @@ public sealed class CyberpunkHud : Control
             new(132, 92), new(48, 82), new(62, 170), new(22, 116), new(0, 210));
         Polygon(Yellow, new(w, h), new(w - 190, h), new(w - 70, h - 22), new(w - 120, h - 52), new(w, h - 120));
         Polygon(Primary, new(w, h - 30), new(w - 90, h - 8), new(w - 30, h - 44), new(w, h - 190));
+
+        Polygon(Yellow, new(w - 250, 0), new(w - 150, 0), new(w - 190, 22), new(w - 280, 22));
+        Polygon(Secondary, new(w - 120, 0), new(w - 40, 0), new(w - 80, 46), new(w - 150, 30));
 
         var random = new Random(7);
         for (var i = 0; i < 70; i++)

@@ -169,6 +169,14 @@
                 </StackPanel>
 
                 <StackPanel Spacing="4">
+                    <TextBlock Text="{loc:Loc widgets-title}" Classes="NanoHeadingMedium" />
+                    <CheckBox IsChecked="{Binding WidgetClock}" Content="{loc:Loc widgets-clock}" />
+                    <CheckBox IsChecked="{Binding WidgetPlaytime}" Content="{loc:Loc widgets-playtime}" />
+                    <CheckBox IsChecked="{Binding WidgetOnline}" Content="{loc:Loc widgets-online}" />
+                    <CheckBox IsChecked="{Binding WidgetMemory}" Content="{loc:Loc widgets-memory}" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
                     <CheckBox IsChecked="{Binding TrackStats}" Content="{loc:Loc stats-track}" />
                     <CheckBox IsChecked="{Binding ShowCopyAddress}" Content="{loc:Loc stats-copy-toggle}" />
                     <Button Content="{loc:Loc stats-open}" Click="OpenStats" HorizontalAlignment="Left" />
@@ -402,6 +410,8 @@
               </StackPanel>
 
               <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{loc:Loc art-opacity}" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding ArtOpacityChoices}" SelectedItem="{Binding ArtOpacity}" />
                 <Button Content="{loc:Loc art-pick}" Click="PickArt" />
                 <Button Content="{loc:Loc art-remove}" Click="RemoveArt" />
               </StackPanel>

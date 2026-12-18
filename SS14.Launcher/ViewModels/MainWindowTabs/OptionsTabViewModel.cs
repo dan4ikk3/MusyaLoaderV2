@@ -626,6 +626,59 @@ public class OptionsTabViewModel : MainWindowTabViewModel, INotifyPropertyChange
         }
     }
 
+    public bool WidgetClock
+    {
+        get => Cfg.GetCVar(CVars.WidgetClock);
+        set
+        {
+            Cfg.SetCVar(CVars.WidgetClock, value);
+            Cfg.CommitConfig();
+        }
+    }
+
+    public bool WidgetPlaytime
+    {
+        get => Cfg.GetCVar(CVars.WidgetPlaytime);
+        set
+        {
+            Cfg.SetCVar(CVars.WidgetPlaytime, value);
+            Cfg.CommitConfig();
+        }
+    }
+
+    public bool WidgetMemory
+    {
+        get => Cfg.GetCVar(CVars.WidgetMemory);
+        set
+        {
+            Cfg.SetCVar(CVars.WidgetMemory, value);
+            Cfg.CommitConfig();
+        }
+    }
+
+    public bool WidgetOnline
+    {
+        get => Cfg.GetCVar(CVars.WidgetOnline);
+        set
+        {
+            Cfg.SetCVar(CVars.WidgetOnline, value);
+            Cfg.CommitConfig();
+        }
+    }
+
+    public int[] ArtOpacityChoices { get; } = [30, 50, 70, 85, 100];
+
+    public int ArtOpacity
+    {
+        get => Cfg.GetCVar(CVars.ArtOpacity);
+        set
+        {
+            Cfg.SetCVar(CVars.ArtOpacity, value);
+            Cfg.CommitConfig();
+            Views.CyberpunkHud.Refresh();
+        }
+    }
+
     public bool TrackStats
     {
         get => Cfg.GetCVar(CVars.TrackStats);

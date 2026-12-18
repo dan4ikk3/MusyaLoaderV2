@@ -63,7 +63,6 @@ public sealed class MainWindowViewModel : ViewModelBase, IErrorOverlayOwner
     private IDisposable? _authOverrideCountdownTimer;
     public HomePageViewModel HomeTab { get; }
     public ServerListTabViewModel ServersTab { get; }
-    public NewsTabViewModel NewsTab { get; }
     public OptionsTabViewModel OptionsTab { get; }
     public PatchesTabViewModel PatchesTab { get; }
 
@@ -80,7 +79,6 @@ public sealed class MainWindowViewModel : ViewModelBase, IErrorOverlayOwner
         Hidesey.Initialize();
 
         ServersTab = new ServerListTabViewModel(this);
-        NewsTab = new NewsTabViewModel();
         HomeTab = new HomePageViewModel(this);
         OptionsTab = new OptionsTabViewModel();
         PatchesTab = new PatchesTabViewModel();
@@ -88,7 +86,6 @@ public sealed class MainWindowViewModel : ViewModelBase, IErrorOverlayOwner
         var tabs = new List<MainWindowTabViewModel>();
         tabs.Add(HomeTab);
         tabs.Add(ServersTab);
-        tabs.Add(NewsTab);
         tabs.Add(StatsTab);
         tabs.Add(OptionsTab);
         tabs.Add(PatchesTab);

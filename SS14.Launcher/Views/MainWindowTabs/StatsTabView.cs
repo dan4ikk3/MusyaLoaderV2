@@ -69,7 +69,12 @@ public sealed class StatsTabView : UserControl
 
     private static string L(string key) => LocalizationManager.Instance.GetString(key);
 
-    private static string Hours(double seconds) => (seconds / 3600).ToString("F1");
+    // h:mm, exact to the minute.
+    private static string Duration(double seconds)
+    {
+        var time = TimeSpan.FromSeconds(Math.Round(seconds / 60) * 60);
+        return $"{(int) time.TotalHours}:{time.Minutes:00}";
+    }
 
     private static string ServerName(string address)
     {
@@ -151,18 +156,18 @@ public sealed class StatsTabView : UserControl
         }
 
         Card(L("stats-card-visits"), sessions.Count.ToString());
-        Card(L("stats-card-hours"), Hours(sessions.Sum(s => s.Seconds)));
-        Card(L("stats-card-average"), Hours(sessions.Count == 0 ? 0 : sessions.Average(s => s.Seconds)));
-        Card(L("stats-card-longest"), Hours(sessions.Count == 0 ? 0 : sessions.Max(s => s.Seconds)));
+        Card(L("stats-card-hours"), Duration(sessions.Sum(s => s.Seconds)));
+        Card(L("stats-card-average"), Duration(sessions.Count == 0 ? 0 : sessions.Average(s => s.Seconds)));
+        Card(L("stats-card-longest"), Duration(sessions.Count == 0 ? 0 : sessions.Max(s => s.Seconds)));
         Card(L("stats-card-first"), sessions.Count == 0 ? "—" : sessions.Min(s => s.Start).ToLocalTime().ToString("d"));
         Card(L("stats-card-last"), sessions.Count == 0 ? "—" : sessions.Max(s => s.Start).ToLocalTime().ToString("g"));
         panel.Children.Add(cards);
 
-        void Chart(string title, IReadOnlyList<double> values, string from, string to)
+        void Chart(string title, IReadOnlyList<double> values, string from, string to, Func<double, string> format)
         {
             Header(title);
-            Text(L("stats-peak") + " " + values.Max().ToString("F1"), 0.7);
-            panel.Children.Add(new BarChart(values));
+            Text(L("stats-peak") + " " + format(values.Max()), 0.7);
+            panel.Children.Add(new BarChart(values, format));
             var axis = new DockPanel();
             var left = new TextBlock { Text = from, FontSize = 11, Opacity = 0.6 };
             DockPanel.SetDock(left, Dock.Left);
@@ -177,7 +182,7 @@ public sealed class StatsTabView : UserControl
                 .Select(i => today.AddDays(i - 13))
                 .Select(day => sessions.Where(s => s.Start.ToLocalTime().Date == day).Sum(s => s.Seconds) / 3600)
                 .ToList(),
-            today.AddDays(-13).ToString("d"), today.ToString("d"));
+            today.AddDays(-13).ToString("d"), today.ToString("d"), hours => Duration(hours * 3600));
 
         if (address == null)
         {
@@ -194,7 +199,7 @@ public sealed class StatsTabView : UserControl
                 .Select(hour => samples.Where(s => s.Time <= hour && s.Time > hour.AddHours(-1))
                     .Select(s => (double) s.Players).DefaultIfEmpty(0).Average())
                 .ToList(),
-            DateTime.Now.AddHours(-23).ToString("t"), DateTime.Now.ToString("t"));
+            DateTime.Now.AddHours(-23).ToString("t"), DateTime.Now.ToString("t"), players => players.ToString("F0"));
 
         Header(L("stats-note"));
         var note = new TextBox { AcceptsReturn = true, Height = 80, Text = data.Notes.GetValueOrDefault(address) };

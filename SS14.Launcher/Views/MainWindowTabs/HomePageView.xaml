@@ -26,6 +26,8 @@
       </Button>
     </DockPanel>
 
+    <mwt:WidgetBar DockPanel.Dock="Top" />
+
     <!-- Footer controls -->
     <DockPanel DockPanel.Dock="Bottom" LastChildFill="False" Margin="4 4 4 0" Height="32">
       <Button DockPanel.Dock="Left" Classes="OpenRight"

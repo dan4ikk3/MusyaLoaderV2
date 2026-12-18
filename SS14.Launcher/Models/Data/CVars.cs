@@ -37,6 +37,14 @@ public static class CVars
     /// </summary>
     public static readonly CVarDef<bool> TrackStats = CVarDef.Create("TrackStats", true);
 
+    /// <summary>Opacity of the theme picture, percent.</summary>
+    public static readonly CVarDef<int> ArtOpacity = CVarDef.Create("ArtOpacity", 85);
+
+    public static readonly CVarDef<bool> WidgetClock = CVarDef.Create("WidgetClock", true);
+    public static readonly CVarDef<bool> WidgetPlaytime = CVarDef.Create("WidgetPlaytime", true);
+    public static readonly CVarDef<bool> WidgetMemory = CVarDef.Create("WidgetMemory", true);
+    public static readonly CVarDef<bool> WidgetOnline = CVarDef.Create("WidgetOnline", true);
+
     public static readonly CVarDef<bool> ShowCopyAddress = CVarDef.Create("ShowCopyAddress", true);
 
     /// <summary>
