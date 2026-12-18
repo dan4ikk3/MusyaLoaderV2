@@ -31,6 +31,8 @@ public class HomePageViewModel : MainWindowTabViewModel
     public MainWindowViewModel MainWindowViewModel { get; }
     private readonly DataManager _cfg;
     private readonly ServerStatusCache _statusCache = new ServerStatusCache();
+
+    public ServerStatusCache StatusCache => _statusCache;
     private readonly ServerListCache _serverListCache;
     private readonly LocalizationManager _loc = LocalizationManager.Instance;
     private readonly BehaviorSubject<IComparer<ServerEntryViewModel>> _favoriteOrder = new(CreateFavoriteComparer());

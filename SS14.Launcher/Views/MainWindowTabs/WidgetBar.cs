@@ -12,6 +12,7 @@ using SS14.Launcher.Models;
 using SS14.Launcher.Models.Data;
 using SS14.Launcher.Models.ServerStatus;
 using SS14.Launcher.Utility;
+using SS14.Launcher.ViewModels.MainWindowTabs;
 
 namespace SS14.Launcher.Views.MainWindowTabs;
 
@@ -77,6 +78,18 @@ public sealed class WidgetBar : UserControl
 
     private void Rebuild()
     {
+        try
+        {
+            BuildWidgets();
+        }
+        catch (Exception e)
+        {
+            Serilog.Log.Warning(e, "Could not build the widgets");
+        }
+    }
+
+    private void BuildWidgets()
+    {
         var cfg = Locator.Current.GetRequiredService<DataManager>();
         var loc = LocalizationManager.Instance;
         var primary = Resource("HudPrimaryBrush", "#5EF6FF");
@@ -104,13 +117,16 @@ public sealed class WidgetBar : UserControl
 
         if (cfg.GetCVar(CVars.WidgetOnline))
         {
-            var cache = Locator.Current.GetRequiredService<ServerStatusCache>();
-            var online = cfg.FavoriteServers.Items
-                .Select(f => cache.GetStatusFor(f.Address))
-                .Where(d => d.Status == ServerStatusCode.Online)
-                .ToList();
-            panel.Children.Add(Widget(online.Sum(d => d.PlayerCount).ToString(),
-                loc.GetString("widget-online", ("servers", online.Count)), primary));
+            // The status cache belongs to the home page view model, it is not a registered service.
+            if (DataContext is HomePageViewModel { StatusCache: { } cache })
+            {
+                var online = cfg.FavoriteServers.Items
+                    .Select(f => cache.GetStatusFor(f.Address))
+                    .Where(d => d.Status == ServerStatusCode.Online)
+                    .ToList();
+                panel.Children.Add(Widget(online.Sum(d => d.PlayerCount).ToString(),
+                    loc.GetString("widget-online", ("servers", online.Count)), primary));
+            }
         }
 
         if (cfg.GetCVar(CVars.WidgetMemory))
